@@ -25,7 +25,7 @@ import java.util.Calendar;
 
 /**
  * TUANTOBE(greeting): a held brand pill frosts the whole screen (a full-screen glass over the page)
- * with a greeting for the time of day. Tuantobe and TuanTube each show their own stats, timer and
+ * with a greeting for the time of day. Tuantobe and ChuanTube each show their own stats, timer and
  * shortcuts. A tap anywhere else, or Back, closes it.
  */
 public final class GreetingOverlay {
@@ -40,7 +40,7 @@ public final class GreetingOverlay {
     private static int sLastQuote = -1;
 
     private final ComponentActivity mActivity;
-    private final boolean mTuanTube;
+    private final boolean mChuanTube;
     private final View mOverlay;
     private final View mBlurTarget;
     private final ViewGroup mContent;
@@ -59,7 +59,7 @@ public final class GreetingOverlay {
     public GreetingOverlay(ComponentActivity activity, View overlay, View blurTarget,
                            boolean tuanTube, Runnable tuanTubeSettings) {
         mActivity = activity;
-        mTuanTube = tuanTube;
+        mChuanTube = tuanTube;
         mOverlay = overlay;
         mBlurTarget = blurTarget;
         mContent = overlay.findViewById(R.id.mobile_greet_content);
@@ -196,11 +196,11 @@ public final class GreetingOverlay {
     }
 
     private int pickedMinutes() {
-        return mTuanTube ? SleepTimer.lastMinutes() : FocusTimer.minutes();
+        return mChuanTube ? SleepTimer.lastMinutes() : FocusTimer.minutes();
     }
 
     private boolean timerRunning() {
-        return mTuanTube ? SleepTimer.remainingMs() >= 0 || SleepTimer.isEndOfVideo() : FocusTimer.remainingMs() >= 0;
+        return mChuanTube ? SleepTimer.remainingMs() >= 0 || SleepTimer.isEndOfVideo() : FocusTimer.remainingMs() >= 0;
     }
 
     private void pickMinutes(View label) {
@@ -208,7 +208,7 @@ public final class GreetingOverlay {
             return;
         }
         com.newtube.mobile.ui.common.Haptics.tick(label);
-        if (mTuanTube) {
+        if (mChuanTube) {
             int picked = pickedMinutes();
             int next = SLEEP_MINUTES[0];
             for (int minutes : SLEEP_MINUTES) {
@@ -227,7 +227,7 @@ public final class GreetingOverlay {
     private void toggleTimer(View toggle) {
         Motion.nudge(toggle);
         if (timerRunning()) {
-            if (mTuanTube) {
+            if (mChuanTube) {
                 SleepTimer.set(SleepTimer.OFF);
                 MobileSnackbar.show(mActivity, R.string.mobile_sleep_toast_off);
             } else {
@@ -238,7 +238,7 @@ public final class GreetingOverlay {
         }
         int minutes = pickedMinutes();
         String message;
-        if (mTuanTube) {
+        if (mChuanTube) {
             SleepTimer.set(minutes);
             String duration = mActivity.getResources().getQuantityString(R.plurals.mobile_settings_minutes, minutes, minutes);
             message = mActivity.getString(R.string.mobile_sleep_toast_minutes, duration);
@@ -253,8 +253,8 @@ public final class GreetingOverlay {
     /** TUANTOBE(focus): the picked minutes, or the countdown (ticking each second while shown). */
     private void bindTimer() {
         mTimer.removeCallbacks(mTimerTick);
-        long left = mTuanTube ? SleepTimer.remainingMs() : FocusTimer.remainingMs();
-        boolean endOfSong = mTuanTube && SleepTimer.isEndOfVideo();
+        long left = mChuanTube ? SleepTimer.remainingMs() : FocusTimer.remainingMs();
+        boolean endOfSong = mChuanTube && SleepTimer.isEndOfVideo();
         boolean running = left >= 0 || endOfSong;
         TextView label = mTimer.findViewById(R.id.focus_label);
         android.widget.ImageButton toggle = mTimer.findViewById(R.id.focus_toggle);
@@ -262,26 +262,26 @@ public final class GreetingOverlay {
             String remaining = endOfSong ? mActivity.getString(R.string.tuantube_sleep_end_of_song)
                     : String.format(java.util.Locale.getDefault(), "%d:%02d", left / 60_000, left / 1000 % 60);
             label.setText(mActivity.getString(
-                    mTuanTube ? R.string.tuantube_sleep_running : R.string.mobile_focus_running, remaining));
+                    mChuanTube ? R.string.tuantube_sleep_running : R.string.mobile_focus_running, remaining));
             mTimer.postDelayed(mTimerTick, left > 0 ? left % 1000 + 1 : 500);
         } else {
             label.setText(mActivity.getString(
-                    mTuanTube ? R.string.tuantube_sleep_idle : R.string.mobile_focus_idle, pickedMinutes()));
+                    mChuanTube ? R.string.tuantube_sleep_idle : R.string.mobile_focus_idle, pickedMinutes()));
         }
         toggle.setImageResource(running ? R.drawable.ic_mobile_focus_stop : R.drawable.ic_player_play);
         toggle.setContentDescription(mActivity.getString(running ? R.string.mobile_focus_stop : R.string.mobile_focus_start));
     }
 
     private long screenMs(int daysAgo) {
-        return mTuanTube ? UsageStats.tuanTubeMs(daysAgo) : UsageStats.appMs(daysAgo);
+        return mChuanTube ? UsageStats.tuanTubeMs(daysAgo) : UsageStats.appMs(daysAgo);
     }
 
     private long playbackMs(int daysAgo) {
-        return mTuanTube ? UsageStats.listenMs(daysAgo) : UsageStats.watchMs(daysAgo);
+        return mChuanTube ? UsageStats.listenMs(daysAgo) : UsageStats.watchMs(daysAgo);
     }
 
     private long itemCount(int daysAgo) {
-        return mTuanTube ? UsageStats.songs(daysAgo) : UsageStats.videos(daysAgo);
+        return mChuanTube ? UsageStats.songs(daysAgo) : UsageStats.videos(daysAgo);
     }
 
     /**
@@ -304,9 +304,9 @@ public final class GreetingOverlay {
         ViewGroup numbers = mStats.findViewById(R.id.stats_numbers);
         numbers.removeAllViews();
         number(numbers, UsageStats.duration(playbackMs(0)),
-                mTuanTube ? R.string.tuantube_stats_listened : R.string.mobile_stats_watched);
+                mChuanTube ? R.string.tuantube_stats_listened : R.string.mobile_stats_watched);
         number(numbers, String.valueOf(itemCount(0)),
-                mTuanTube ? R.string.tuantube_filter_songs : R.string.mobile_stats_videos);
+                mChuanTube ? R.string.tuantube_filter_songs : R.string.mobile_stats_videos);
         number(numbers, UsageStats.duration(week / 7), R.string.mobile_stats_avg);
         ((TextView) mStats.findViewById(R.id.stats_week_title)).setText(
                 context.getString(R.string.mobile_stats_week_title, UsageStats.duration(week)));
@@ -369,7 +369,7 @@ public final class GreetingOverlay {
         day.add(java.util.Calendar.DAY_OF_YEAR, -daysAgo);
         String name = daysAgo == 0 ? context.getString(R.string.mobile_stats_today)
                 : new java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(day.getTime());
-        footer.setText(context.getString(mTuanTube ? R.string.tuantube_stats_day : R.string.mobile_stats_day, name,
+        footer.setText(context.getString(mChuanTube ? R.string.tuantube_stats_day : R.string.mobile_stats_day, name,
                 UsageStats.duration(screenMs(daysAgo)), UsageStats.duration(playbackMs(daysAgo)),
                 String.valueOf(itemCount(daysAgo))));
     }

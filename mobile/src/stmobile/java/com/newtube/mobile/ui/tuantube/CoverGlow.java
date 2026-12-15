@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
-import com.newtube.mobile.ui.playback.TuanTubePlayerSkin;
+import com.newtube.mobile.ui.playback.ChuanTubePlayerSkin;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,7 +39,7 @@ final class CoverGlow extends RecyclerView.ItemDecoration {
     private final int mPad; // the blur's reach past the shape
     /**
      * Each glow shape blurred once, as an alpha mask the paint colours. A blur paint drawn straight
-     * into the list was blurred again on every scroll frame, every cover on screen: TuanTube scrolled
+     * into the list was blurred again on every scroll frame, every cover on screen: ChuanTube scrolled
      * at about 60 fps on a 120 Hz phone (7% janky frames, 2% without the glow).
      */
     private final Map<Long, Bitmap> mMasks = new HashMap<>();
@@ -61,7 +61,7 @@ final class CoverGlow extends RecyclerView.ItemDecoration {
 
     @Override
     public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-        if (!TuanTube.coverGlow(parent.getContext())) return;
+        if (!ChuanTube.coverGlow(parent.getContext())) return;
         for (int i = 0; i < parent.getChildCount(); i++) {
             draw(canvas, parent, parent.getChildAt(i));
         }
@@ -85,7 +85,7 @@ final class CoverGlow extends RecyclerView.ItemDecoration {
         if (cover == null || cover.getIntrinsicWidth() <= 0) return;
         Integer accent = ACCENTS.get(cover);
         if (accent == null) {
-            accent = TuanTubePlayerSkin.accent(cover);
+            accent = ChuanTubePlayerSkin.accent(cover);
             ACCENTS.put(cover, accent);
         }
         boolean grey = accent == 0xFFF2F2F2; // black and white or grey: a softer white glow

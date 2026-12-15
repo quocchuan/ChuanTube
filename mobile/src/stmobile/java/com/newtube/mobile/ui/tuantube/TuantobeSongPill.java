@@ -37,9 +37,9 @@ import java.util.Objects;
  * TUANTUBE: a song that is playing when the user switches to Tuantobe plays on there, as a small
  * frosted pill (play/pause inside the song's progress ring, the round cover) floating over every
  * Tuantobe screen, dragged anywhere. Dragged toward an edge, a close mark lights up there; let go
- * past it, or fling the pill off the screen, and the song pauses and waits in TuanTube as before.
+ * past it, or fling the pill off the screen, and the song pauses and waits in ChuanTube as before.
  * A paused song never comes over. A Tuantobe video opened takes the player (the pill goes and the song
- * stays parked, paused, in TuanTube), and a feed preview turned up pauses it ({@link #quiet}).
+ * stays parked, paused, in ChuanTube), and a feed preview turned up pauses it ({@link #quiet}).
  * Shown from {@link MiniPlayerBridge#claim}, which every Tuantobe screen calls on resume.
  */
 public final class TuantobeSongPill {
@@ -59,8 +59,8 @@ public final class TuantobeSongPill {
         ExoPlayer player = MiniPlayerBridge.getPlayer();
         Video video = MiniPlayerBridge.getVideo();
         Object host = MiniPlayerBridge.getMiniHost();
-        if (player == null || video == null || !TuanTube.isMusic(video) || !(host instanceof Activity)
-                || host instanceof TuanTubeActivity || !(sOn || player.getPlayWhenReady())) {
+        if (player == null || video == null || !ChuanTube.isMusic(video) || !(host instanceof Activity)
+                || host instanceof ChuanTubeActivity || !(sOn || player.getPlayWhenReady())) {
             hide();
             return false;
         }
@@ -86,7 +86,7 @@ public final class TuantobeSongPill {
     public static void quiet() {
         Video video = MiniPlayerBridge.getVideo();
         ExoPlayer player = MiniPlayerBridge.getPlayer();
-        if (sOn && player != null && video != null && TuanTube.isMusic(video) && player.getPlayWhenReady()) {
+        if (sOn && player != null && video != null && ChuanTube.isMusic(video) && player.getPlayWhenReady()) {
             player.pause();
         }
     }
@@ -99,7 +99,7 @@ public final class TuantobeSongPill {
         private final Pill mPill;
         private final ImageView mPlay;
         private final ImageView mArt;
-        private final TuanTubeMiniPill.ProgressRing mRing;
+        private final ChuanTubeMiniPill.ProgressRing mRing;
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         @Nullable
         private String mArtUrl;
@@ -146,12 +146,12 @@ public final class TuantobeSongPill {
             });
             GlassDrawable.applyPage(mPill, findSource(activity.findViewById(android.R.id.content)), 0);
             mPill.setClickable(true);
-            mPill.setOnClickListener(v -> { // back to TuanTube, where the song plays on
+            mPill.setOnClickListener(v -> { // back to ChuanTube, where the song plays on
                 Haptics.click(v);
-                TuanTube.open(mActivity);
+                ChuanTube.open(mActivity);
             });
 
-            mRing = new TuanTubeMiniPill.ProgressRing((int) mDp, GlassDrawable.pageInk(activity));
+            mRing = new ChuanTubeMiniPill.ProgressRing((int) mDp, GlassDrawable.pageInk(activity));
             mPlay = new ImageView(activity);
             mPlay.setBackground(mRing);
             mPlay.setPadding(dp(13), dp(13), dp(13), dp(13));
@@ -200,7 +200,7 @@ public final class TuantobeSongPill {
 
         void refresh() {
             Video video = MiniPlayerBridge.getVideo();
-            if (video == null || !TuanTube.isMusic(video)) { // a Tuantobe video took the player
+            if (video == null || !ChuanTube.isMusic(video)) { // a Tuantobe video took the player
                 if (sOverlay == this) hide();
                 return;
             }
@@ -210,7 +210,7 @@ public final class TuantobeSongPill {
                 mShownPlaying = playing;
             }
             mPill.setContentDescription(video.title);
-            String url = TuanTube.art(video);
+            String url = ChuanTube.art(video);
             if (!Objects.equals(url, mArtUrl)) {
                 mArtUrl = url;
                 Glide.with(mArt).load(url).into(mArt);
@@ -218,7 +218,7 @@ public final class TuantobeSongPill {
             android.graphics.drawable.Drawable cover = mArt.getDrawable();
             if (cover != null && cover != mRingArt && cover.getIntrinsicWidth() > 0) { // the ring glows in the cover's colour
                 mRingArt = cover;
-                int accent = com.newtube.mobile.ui.playback.TuanTubePlayerSkin.accent(cover);
+                int accent = com.newtube.mobile.ui.playback.ChuanTubePlayerSkin.accent(cover);
                 mRing.setColor(accent == 0xFFF2F2F2 ? 0 : accent);
             }
         }
@@ -304,7 +304,7 @@ public final class TuantobeSongPill {
                 float ty = edge == TOP ? -h * 1.3f : edge == BOTTOM ? getHeight() + h * 0.3f : y;
                 mPill.animate().translationX(tx).translationY(ty).alpha(0f).setDuration(Motion.EXIT_MS)
                         .setInterpolator(Motion.EMPHASIZED_ACCELERATE).withEndAction(() -> {
-                            mPlayer.pause(); // the song waits in TuanTube, paused where it was
+                            mPlayer.pause(); // the song waits in ChuanTube, paused where it was
                             if (sOverlay == this) hide();
                             // the Tuantobe video it replaced comes back to its card now, paused (claim)
                             MiniPlayerBridge.MiniHost host = MiniPlayerBridge.getMiniHost();
@@ -384,7 +384,7 @@ public final class TuantobeSongPill {
             return null;
         }
 
-        /** The pill: a tap opens TuanTube, the play button plays/pauses, a drag from anywhere on it moves it. */
+        /** The pill: a tap opens ChuanTube, the play button plays/pauses, a drag from anywhere on it moves it. */
         private final class Pill extends LinearLayout {
             boolean mDragging;
             private float mDownX, mDownY, mStartX, mStartY;

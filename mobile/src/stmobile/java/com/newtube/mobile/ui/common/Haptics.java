@@ -111,7 +111,7 @@ public final class Haptics {
         }
     }
 
-    /** Search results are in (Tuantobe and TuanTube): two soft taps. No vibrator: CONFIRM. */
+    /** Search results are in (Tuantobe and ChuanTube): two soft taps. No vibrator: CONFIRM. */
     public static void loaded(@Nullable View view) {
         if (view == null || !isOn(view.getContext())) {
             return;

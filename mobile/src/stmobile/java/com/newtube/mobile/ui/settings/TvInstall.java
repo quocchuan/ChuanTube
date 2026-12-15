@@ -65,7 +65,7 @@ final class TvInstall {
     private static final String TAG = "TvInstall";
     private static final String LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK";
     // Tuantobe TV has its own repo since 1.1.1; its tv-vX.Y.Z tags and TuantobeTV_X.Y.Z_<abi>.apk names stayed.
-    private static final String RELEASES = "https://api.github.com/repos/atuannguyen189-it/Tuantube89/releases?per_page=30";
+    private static final String RELEASES = "https://api.github.com/repos/quocchuan/ChuanTube/releases?per_page=30";
     private static final AtomicBoolean INSTALLING = new AtomicBoolean();
     private final Context mContext;
     private final View mRoot;
@@ -362,7 +362,7 @@ final class TvInstall {
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(30000);
         connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "Tuantobe");
+        connection.setRequestProperty("User-Agent", "ChuanTube");
         return connection;
     }
 

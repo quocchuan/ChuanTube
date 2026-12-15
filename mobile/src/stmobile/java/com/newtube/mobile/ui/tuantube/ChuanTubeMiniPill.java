@@ -28,12 +28,12 @@ import com.newtube.mobile.ui.playback.MiniPlayerBridge;
 import java.util.Objects;
 
 /**
- * TuanTube's mini player: a song minimized from the music player docks as a glass pill (cover,
+ * ChuanTube's mini player: a song minimized from the music player docks as a glass pill (cover,
  * title, artist, play/pause) instead of Tuantobe's video card. It floats above the bar; scrolling
  * down folds the bar into the open tab's circle and Search's with the pill between them, and
  * scrolling up (or tapping the tab's circle) unfolds it. OG Mode's docked bar never folds.
  */
-final class TuanTubeMiniPill {
+final class ChuanTubeMiniPill {
     private final Activity mActivity;
     private final View mPill;
     private final View mTab;
@@ -85,7 +85,7 @@ final class TuanTubeMiniPill {
     private int mScrolled;
     private boolean mFlight; // the music player is minimizing onto the pill
 
-    TuanTubeMiniPill(Activity activity, View navGlass, BottomNavigationView nav, RecyclerView list, Runnable search) {
+    ChuanTubeMiniPill(Activity activity, View navGlass, BottomNavigationView nav, RecyclerView list, Runnable search) {
         mActivity = activity;
         mNavGlass = navGlass;
         mNav = nav;
@@ -107,7 +107,7 @@ final class TuanTubeMiniPill {
             MiniPlayerBridge.next();
         });
         mListPad = list.getPaddingBottom();
-        mDp = TuanTubeAdapter.dp(activity, 1);
+        mDp = ChuanTubeAdapter.dp(activity, 1);
         mKaraoke.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (mFoldTo > 0f && !chipFitsFolded()) fold(false);
         });
@@ -164,7 +164,7 @@ final class TuanTubeMiniPill {
         });
     }
 
-    /** Shows the pill while a TuanTube song is the mini session; true when it does. */
+    /** Shows the pill while a ChuanTube song is the mini session; true when it does. */
     boolean sync() {
         ExoPlayer player = MiniPlayerBridge.getPlayer();
         if (player != mPlayer) {
@@ -177,7 +177,7 @@ final class TuanTubeMiniPill {
 
     void release() {
         mPill.removeCallbacks(mTick);
-        TuanTube.setPill(null, null, null);
+        ChuanTube.setPill(null, null, null);
         if (mPlayer != null) mPlayer.removeListener(mListener);
         mPlayer = null;
     }
@@ -237,8 +237,8 @@ final class TuanTubeMiniPill {
         mPill.setAlpha(Math.min(1f, shown * 1.6f));
         mPill.setTranslationY((1f - shown) * 32 * mDp);
         // The pill's own cover and name fade in over the flight's last fifth as the player's fade out
-        // (TuanTube#handoff): their sizes differ a little (14/12sp against 22/20sp scaled), so a hard swap jumped.
-        float own = carried ? TuanTube.handoff(shown) : 1f;
+        // (ChuanTube#handoff): their sizes differ a little (14/12sp against 22/20sp scaled), so a hard swap jumped.
+        float own = carried ? ChuanTube.handoff(shown) : 1f;
         mArt.setAlpha(own);
         ((View) mTitle.getParent()).setAlpha(own);
     }
@@ -256,7 +256,7 @@ final class TuanTubeMiniPill {
     private void fill(Video video, boolean playing) {
         mTitle.setText(video.title);
         mArtist.setText(video.author);
-        String art = TuanTube.art(video);
+        String art = ChuanTube.art(video);
         if (!Objects.equals(art, mArtUrl)) {
             mArtUrl = art;
             Glide.with(mArt).load(art).into(mArt);
@@ -270,7 +270,7 @@ final class TuanTubeMiniPill {
         android.graphics.drawable.Drawable cover = mArt.getDrawable();
         if (cover != null && cover != mRingArt && cover.getIntrinsicWidth() > 0) { // the ring glows in the cover's colour
             mRingArt = cover;
-            int accent = com.newtube.mobile.ui.playback.TuanTubePlayerSkin.accent(cover);
+            int accent = com.newtube.mobile.ui.playback.ChuanTubePlayerSkin.accent(cover);
             mRing.setColor(accent == 0xFFF2F2F2 ? 0 : accent); // a grey cover: the theme's own ink
         }
         mPill.removeCallbacks(mTick);
@@ -450,7 +450,7 @@ final class TuanTubeMiniPill {
     private boolean refresh() {
         if (mFlight) return true; // the player is landing here: fly() keeps the pill up
         Video video = MiniPlayerBridge.getVideo();
-        boolean music = video != null && TuanTube.isMusic(video) && TuanTube.musicPlayer(mActivity);
+        boolean music = video != null && ChuanTube.isMusic(video) && ChuanTube.musicPlayer(mActivity);
         if (!music) {
             if (mPill.getVisibility() == View.VISIBLE) {
                 fold(false);
@@ -461,7 +461,7 @@ final class TuanTubeMiniPill {
         }
         ExoPlayer player = MiniPlayerBridge.getPlayer();
         fill(video, player != null && player.getPlayWhenReady());
-        TuanTube.remember(mActivity, video); // History, even when the song changed with the player minimized
+        ChuanTube.remember(mActivity, video); // History, even when the song changed with the player minimized
         if (mPill.getVisibility() != View.VISIBLE) {
             mPill.setTranslationX(0f);
             mPill.setVisibility(View.VISIBLE); // no fade: the player's cover has just landed right here
@@ -508,8 +508,8 @@ final class TuanTubeMiniPill {
         if (mKaraoke.getVisibility() != View.VISIBLE) return true;
         // The folded pill sits between two 56dp circles with 8dp gaps. Its cover,
         // margins and play control use another 108dp; the artist can yield its space.
-        int available = mNavGlass.getWidth() - 2 * 64 * mDp - TuanTubeAdapter.dp(mActivity, 108);
-        return mKaraoke.contentWidth() + TuanTubeAdapter.dp(mActivity, 4) <= available;
+        int available = mNavGlass.getWidth() - 2 * 64 * mDp - ChuanTubeAdapter.dp(mActivity, 108);
+        return mKaraoke.contentWidth() + ChuanTubeAdapter.dp(mActivity, 4) <= available;
     }
 
     /** Lays the pill, the bar and the two circles out for {@link #mFold}. */
@@ -534,7 +534,7 @@ final class TuanTubeMiniPill {
         int pillTop = at[1] + parent.getHeight() - Math.round(openBottom + (rowBottom - openBottom) * f) - size;
         int pillWidth = parent.getWidth() - pillMarginLeft - pillMarginRight;
         int textRight = pillLeft + pillWidth - Math.round((6 + 44 + 44 * (1f - f)) * mDp);
-        TuanTube.setPill(this,
+        ChuanTube.setPill(this,
                 new android.graphics.Rect(pillLeft + 8 * mDp, pillTop + 8 * mDp, pillLeft + 48 * mDp, pillTop + 48 * mDp),
                 new android.graphics.Rect(pillLeft + 58 * mDp, pillTop, Math.max(pillLeft + 58 * mDp, textRight), pillTop + size));
 

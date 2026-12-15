@@ -46,11 +46,11 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * TUANTUBE: TuanTube's settings and its Equalizer ({@link TuanTubeEq}), as pages of TuanTube's own screen,
+ * TUANTUBE: ChuanTube's settings and its Equalizer ({@link ChuanTubeEq}), as pages of ChuanTube's own screen,
  * drawn in Tuantobe's settings look: the same row, header and note layouts on the same glass cards.
  * A page is one view that builds itself again when a value changes what it shows.
  */
-final class TuanTubeSettings {
+final class ChuanTubeSettings {
     static final int SETTINGS = 1;
     static final int EQUALIZER = 2;
     static final int CUSTOMIZE = 3;
@@ -75,7 +75,7 @@ final class TuanTubeSettings {
     private final LayoutInflater mInflater;
     private final LinearLayout mRoot;
 
-    private TuanTubeSettings(Activity activity, int which, Host host) {
+    private ChuanTubeSettings(Activity activity, int which, Host host) {
         mActivity = activity;
         mWhich = which;
         mHost = host;
@@ -86,7 +86,7 @@ final class TuanTubeSettings {
     }
 
     static View page(Activity activity, int which, Host host) {
-        TuanTubeSettings page = new TuanTubeSettings(activity, which, host);
+        ChuanTubeSettings page = new ChuanTubeSettings(activity, which, host);
         page.build();
         return page.mRoot;
     }
@@ -137,7 +137,7 @@ final class TuanTubeSettings {
         LinearLayout card = card();
         section(card, R.drawable.ic_settings_customize, CUSTOMIZE);
         section(card, R.drawable.ic_tuantube_history, HISTORY);
-        if (mActivity instanceof TuanTubeActivity) section(card, R.drawable.ic_settings_backup, LIBRARY);
+        if (mActivity instanceof ChuanTubeActivity) section(card, R.drawable.ic_settings_backup, LIBRARY);
         section(card, R.drawable.ic_nav_downloads_outline, DOWNLOADS);
 
         header(R.string.tuantube_set_group_music);
@@ -151,9 +151,9 @@ final class TuanTubeSettings {
         section(card, R.drawable.ic_mobile_car, CAR);
         section(card, R.drawable.ic_tuantube_addon, ADD_ONS);
 
-        // The way back to Tuantobe, as Tuantobe's settings end with "TuanTube →".
-        mRoot.addView(TuanTube.switchLink(mActivity, getString(R.string.tuantube_link_tuantobe),
-                v -> TuanTube.leave(mActivity)));
+        // The way back to Tuantobe, as Tuantobe's settings end with "ChuanTube →".
+        mRoot.addView(ChuanTube.switchLink(mActivity, getString(R.string.tuantube_link_tuantobe),
+                v -> ChuanTube.leave(mActivity)));
     }
 
     private void section(LinearLayout card, int icon, int which) {
@@ -174,19 +174,19 @@ final class TuanTubeSettings {
         String[] spatialNotes = {getString(R.string.tuantube_spatial_off_summary), getString(R.string.tuantube_spatial_light_summary),
                 getString(R.string.tuantube_spatial_strong_summary), getString(R.string.tuantube_spatial_cinema_summary),
                 getString(R.string.tuantube_spatial_wide_summary)};
-        int spatialLevel = TuanTubeSpatial.level(mActivity);
+        int spatialLevel = ChuanTubeSpatial.level(mActivity);
         card.addView(divider());
         row(card, R.drawable.ic_player_volume_up, getString(R.string.tuantube_spatial), spatial[spatialLevel], null, true,
                 v -> choose(getString(R.string.tuantube_spatial), spatial, spatialNotes, spatialLevel,
-                        picked -> TuanTubeSpatial.setLevel(mActivity, picked)));
+                        picked -> ChuanTubeSpatial.setLevel(mActivity, picked)));
         // TUANTUBE(issue #262): Head tracking, by the phone's own spatial audio (Android 13+).
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             card.addView(divider());
             tip(card, R.drawable.ic_player_headphones, getString(R.string.tuantube_head_tracking),
-                    getString(TuanTubeSpatial.systemSpatializes(mActivity, 48_000)
+                    getString(ChuanTubeSpatial.systemSpatializes(mActivity, 48_000)
                             ? R.string.tuantube_head_tracking_summary : R.string.tuantube_head_tracking_summary_none),
-                    TuanTubeSpatial.headTracking(mActivity), false,
-                    v -> TuanTubeSpatial.setHeadTracking(mActivity, !TuanTubeSpatial.headTracking(mActivity)));
+                    ChuanTubeSpatial.headTracking(mActivity), false,
+                    v -> ChuanTubeSpatial.setHeadTracking(mActivity, !ChuanTubeSpatial.headTracking(mActivity)));
         }
         // Tuantobe's headphone correction (AutoEq): one pick for both, it already runs on songs.
         card.addView(divider());
@@ -203,11 +203,11 @@ final class TuanTubeSettings {
         // does it, on the session AudioEffects announces. Tuantobe's Dolby-track switch stays in its video settings.
         // Bit-perfect USB DAC output: Android 14+ only, greyed out below.
         card.addView(divider());
-        boolean bitPerfect = TuanTubeBitPerfect.supported();
+        boolean bitPerfect = ChuanTubeBitPerfect.supported();
         View usb = tip(card, R.drawable.ic_player_headphones, getString(R.string.tuantube_bit_perfect),
                 getString(bitPerfect ? R.string.tuantube_bit_perfect_summary : R.string.tuantube_bit_perfect_summary_none),
-                TuanTubeBitPerfect.isEnabled(mActivity), false,
-                v -> TuanTubeBitPerfect.setEnabled(mActivity, !TuanTubeBitPerfect.isEnabled(mActivity)));
+                ChuanTubeBitPerfect.isEnabled(mActivity), false,
+                v -> ChuanTubeBitPerfect.setEnabled(mActivity, !ChuanTubeBitPerfect.isEnabled(mActivity)));
         if (!bitPerfect) {
             usb.setEnabled(false);
             usb.setClickable(false);
@@ -217,13 +217,13 @@ final class TuanTubeSettings {
         // Loudness: songs levelled by YouTube's value, or left as recorded. Applies from the next song.
         card.addView(divider());
         tip(card, R.drawable.ic_player_volume_up, getString(R.string.tuantube_loudness),
-                getString(R.string.tuantube_loudness_summary), TuanTube.loudness(mActivity), false,
-                v -> TuanTube.setLoudness(mActivity, !TuanTube.loudness(mActivity)));
+                getString(R.string.tuantube_loudness_summary), ChuanTube.loudness(mActivity), false,
+                v -> ChuanTube.setLoudness(mActivity, !ChuanTube.loudness(mActivity)));
         header(R.string.tuantube_set_playback);
         LinearLayout playback = card();
         tip(playback, R.drawable.ic_player_volume_up, getString(R.string.tuantube_smooth_switch),
-                getString(R.string.tuantube_smooth_switch_summary), TuanTube.smoothSwitch(mActivity), false,
-                v -> TuanTube.setSmoothSwitch(mActivity, !TuanTube.smoothSwitch(mActivity)));
+                getString(R.string.tuantube_smooth_switch_summary), ChuanTube.smoothSwitch(mActivity), false,
+                v -> ChuanTube.setSmoothSwitch(mActivity, !ChuanTube.smoothSwitch(mActivity)));
         crossfade();
         karaoke();
     }
@@ -235,17 +235,17 @@ final class TuanTubeSettings {
         String[] streamNotes = {getString(R.string.tuantube_stream_high_summary),
                 getString(R.string.tuantube_stream_normal_summary), getString(R.string.tuantube_stream_low_summary)};
         LinearLayout card = card();
-        int stream = TuanTube.streamQuality(mActivity);
+        int stream = ChuanTube.streamQuality(mActivity);
         row(card, R.drawable.ic_mobile_tune, getString(R.string.tuantube_stream_wifi), streams[stream], null, true,
                 v -> choose(getString(R.string.tuantube_set_stream_wifi), streams, streamNotes, stream, picked -> {
-                    TuanTube.setStreamQuality(mActivity, picked);
+                    ChuanTube.setStreamQuality(mActivity, picked);
                     com.newtube.mobile.ui.playback.MiniPlayerBridge.applyMusicQuality(); // the playing song too
                 }));
-        int mobileStream = TuanTube.mobileStreamQuality(mActivity);
+        int mobileStream = ChuanTube.mobileStreamQuality(mActivity);
         card.addView(divider());
         row(card, R.drawable.ic_mobile_tune, getString(R.string.tuantube_stream_mobile), streams[mobileStream], null, true,
                 v -> choose(getString(R.string.tuantube_set_stream_mobile), streams, streamNotes, mobileStream, picked -> {
-                    TuanTube.setMobileStreamQuality(mActivity, picked);
+                    ChuanTube.setMobileStreamQuality(mActivity, picked);
                     com.newtube.mobile.ui.playback.MiniPlayerBridge.applyMusicQuality();
                 }));
         note(R.string.tuantube_stream_note);
@@ -255,14 +255,14 @@ final class TuanTubeSettings {
     private void history() {
         LinearLayout card = card();
         tip(card, R.drawable.ic_tuantube_history, getString(R.string.tuantube_history_sync),
-                getString(R.string.tuantube_history_sync_summary), TuanTube.historySync(mActivity), false,
-                v -> TuanTube.setHistorySync(mActivity, !TuanTube.historySync(mActivity)));
+                getString(R.string.tuantube_history_sync_summary), ChuanTube.historySync(mActivity), false,
+                v -> ChuanTube.setHistorySync(mActivity, !ChuanTube.historySync(mActivity)));
     }
 
     /** The library on this phone (no account): out to a file and back. */
     private void library() {
-        if (!(mActivity instanceof TuanTubeActivity)) return;
-        TuanTubeActivity screen = (TuanTubeActivity) mActivity;
+        if (!(mActivity instanceof ChuanTubeActivity)) return;
+        ChuanTubeActivity screen = (ChuanTubeActivity) mActivity;
         LinearLayout card = card();
         tip(card, R.drawable.ic_tuantube_share, getString(R.string.tuantube_export),
                 getString(R.string.tuantube_export_summary), null, true, v -> screen.exportLibrary());
@@ -287,14 +287,14 @@ final class TuanTubeSettings {
         int[] values = {com.newtube.mobile.downloads.AutoDownload.AUDIO, com.newtube.mobile.downloads.DownloadPicker.AUDIO_LOW};
         String[] qualityLabels = {getString(R.string.tuantube_stream_high), getString(R.string.tuantube_stream_low)};
         String[] qualityNotes = {getString(R.string.tuantube_download_high_summary), getString(R.string.tuantube_download_low_summary)};
-        int quality = TuanTube.downloadQuality(mActivity) == values[1] ? 1 : 0;
+        int quality = ChuanTube.downloadQuality(mActivity) == values[1] ? 1 : 0;
         row(card, R.drawable.ic_mobile_tune, getString(R.string.mobile_settings_download_quality), qualityLabels[quality],
                 null, true, v -> choose(getString(R.string.mobile_settings_download_quality), qualityLabels, qualityNotes,
-                        quality, picked -> TuanTube.setDownloadQuality(mActivity, values[picked])));
+                        quality, picked -> ChuanTube.setDownloadQuality(mActivity, values[picked])));
         card.addView(divider());
         tip(card, R.drawable.ic_watch_lyrics, getString(R.string.tuantube_download_lyrics),
-                getString(R.string.tuantube_download_lyrics_summary), TuanTube.downloadLyrics(mActivity), false,
-                v -> TuanTube.setDownloadLyrics(mActivity, !TuanTube.downloadLyrics(mActivity)));
+                getString(R.string.tuantube_download_lyrics_summary), ChuanTube.downloadLyrics(mActivity), false,
+                v -> ChuanTube.setDownloadLyrics(mActivity, !ChuanTube.downloadLyrics(mActivity)));
         note(R.string.tuantube_downloads_note);
     }
 
@@ -314,7 +314,7 @@ final class TuanTubeSettings {
         }
     }
 
-    /** TUANTOBE(android auto, issue #253): how TuanTube plays in the car. */
+    /** TUANTOBE(android auto, issue #253): how ChuanTube plays in the car. */
     private void car() {
         // Sideloaded apps only show in Android Auto once its developer setting "Unknown sources" is on.
         tip(card(), R.drawable.ic_mobile_car, getString(R.string.tuantube_car_show),
@@ -334,60 +334,60 @@ final class TuanTubeSettings {
     private void canvas() {
         LinearLayout card = card();
         tip(card, R.drawable.ic_tuantube_album, getString(R.string.tuantube_canvas_covers),
-                getString(R.string.tuantube_canvas_covers_summary), TuanTubeCanvas.covers(mActivity), false,
-                v -> TuanTubeCanvas.setCovers(mActivity, !TuanTubeCanvas.covers(mActivity)));
+                getString(R.string.tuantube_canvas_covers_summary), ChuanTubeCanvas.covers(mActivity), false,
+                v -> ChuanTubeCanvas.setCovers(mActivity, !ChuanTubeCanvas.covers(mActivity)));
         card.addView(divider());
-        boolean loops = TuanTubeCanvas.videoLoops(mActivity);
+        boolean loops = ChuanTubeCanvas.videoLoops(mActivity);
         tip(card, R.drawable.ic_tuantube_video, getString(R.string.tuantube_canvas_video),
                 getString(R.string.tuantube_canvas_video_summary), loops, false, v -> {
-                    TuanTubeCanvas.setVideoLoops(mActivity, !loops);
+                    ChuanTubeCanvas.setVideoLoops(mActivity, !loops);
                     rebuild(); // its two rows below come and go with it
                 });
         if (loops) {
             card.addView(divider());
             tip(card, R.drawable.ic_mobile_tune, getString(R.string.tuantube_canvas_mobile),
-                    getString(R.string.tuantube_canvas_mobile_summary), TuanTubeCanvas.loopsOnMobile(mActivity), false,
-                    v -> TuanTubeCanvas.setLoopsOnMobile(mActivity, !TuanTubeCanvas.loopsOnMobile(mActivity)));
+                    getString(R.string.tuantube_canvas_mobile_summary), ChuanTubeCanvas.loopsOnMobile(mActivity), false,
+                    v -> ChuanTubeCanvas.setLoopsOnMobile(mActivity, !ChuanTubeCanvas.loopsOnMobile(mActivity)));
             card.addView(divider());
             tip(card, R.drawable.ic_mobile_tune, getString(R.string.tuantube_canvas_light),
-                    getString(R.string.tuantube_canvas_light_summary), TuanTubeCanvas.lighter(mActivity), false,
-                    v -> TuanTubeCanvas.setLighter(mActivity, !TuanTubeCanvas.lighter(mActivity)));
+                    getString(R.string.tuantube_canvas_light_summary), ChuanTubeCanvas.lighter(mActivity), false,
+                    v -> ChuanTubeCanvas.setLighter(mActivity, !ChuanTubeCanvas.lighter(mActivity)));
         }
         note(R.string.tuantube_canvas_note);
     }
 
-    /** Optional services and downloads for TuanTube. */
+    /** Optional services and downloads for ChuanTube. */
     private void addOns() {
         LinearLayout card = card();
-        boolean signedIn = TuanTubeSpotify.signedIn();
+        boolean signedIn = ChuanTubeSpotify.signedIn();
         row(card, R.drawable.ic_tuantube_addon, getString(R.string.tuantube_spotify),
                 getString(signedIn ? R.string.tuantube_spotify_linked : R.string.tuantube_spotify_not_linked), null, !signedIn, v -> {
                     if (signedIn) {
-                        TuanTubeSpotify.signOut();
-                        TuanTubeCanvas.setSpotifyFirst(mActivity, false);
+                        ChuanTubeSpotify.signOut();
+                        ChuanTubeCanvas.setSpotifyFirst(mActivity, false);
                         rebuild();
                     } else {
-                        TuanTubeSpotify.signIn(mActivity, this::rebuild);
+                        ChuanTubeSpotify.signIn(mActivity, this::rebuild);
                     }
                 });
         card.addView(divider());
-        boolean spotifyOn = TuanTubeCanvas.spotifyFirst(mActivity) && signedIn;
+        boolean spotifyOn = ChuanTubeCanvas.spotifyFirst(mActivity) && signedIn;
         tip(card, R.drawable.ic_tuantube_video, getString(R.string.tuantube_canvas_spotify),
                 getString(R.string.tuantube_canvas_spotify_summary), spotifyOn, false, v -> {
                     if (spotifyOn) {
-                        TuanTubeCanvas.setSpotifyFirst(mActivity, false);
+                        ChuanTubeCanvas.setSpotifyFirst(mActivity, false);
                     } else if (signedIn) {
-                        TuanTubeCanvas.setSpotifyFirst(mActivity, true);
+                        ChuanTubeCanvas.setSpotifyFirst(mActivity, true);
                     } else { // on once signed in; backed out of, the switch goes back off
-                        TuanTubeSpotify.signIn(mActivity, () -> {
-                            TuanTubeCanvas.setSpotifyFirst(mActivity, TuanTubeSpotify.signedIn());
+                        ChuanTubeSpotify.signIn(mActivity, () -> {
+                            ChuanTubeCanvas.setSpotifyFirst(mActivity, ChuanTubeSpotify.signedIn());
                             rebuild();
                         });
                     }
                 });
         card.addView(divider());
         tip(card, R.drawable.ic_player_queue, getString(R.string.tuantube_spotify_import),
-                getString(R.string.tuantube_spotify_import_summary), null, true, v -> TuanTubeLibrary.importSpotify(mActivity));
+                getString(R.string.tuantube_spotify_import_summary), null, true, v -> ChuanTubeLibrary.importSpotify(mActivity));
         note(R.string.tuantube_addons_note);
     }
 
@@ -400,7 +400,7 @@ final class TuanTubeSettings {
                 getString(R.string.tuantube_karaoke_model_hint), null, false, v -> {
                     switch (KaraokePack.state(mActivity)) {
                         case NOT_DOWNLOADED:
-                            TuanTubeSongMenu.downloadKaraoke(mActivity, false);
+                            ChuanTubeSongMenu.downloadKaraoke(mActivity, false);
                             break;
                         case DOWNLOADING:
                             MobileSnackbar.show(mActivity, R.string.tuantube_karaoke_still_downloading);
@@ -420,7 +420,7 @@ final class TuanTubeSettings {
         delete.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         delete.getLayoutParams().width = delete.getLayoutParams().height = dp(48);
         delete.setPadding(dp(14), dp(14), dp(14), dp(14));
-        delete.setOnClickListener(v -> TuanTubeSongMenu.glassConfirm(mActivity, null,
+        delete.setOnClickListener(v -> ChuanTubeSongMenu.glassConfirm(mActivity, null,
                 getString(R.string.tuantube_karaoke_delete_message), android.R.string.cancel, R.string.mobile_comments_delete,
                 () -> KaraokePack.WORKER.execute(() -> {
                     if (!KaraokePack.delete(mActivity)) karaokeError(R.string.tuantube_karaoke_delete_failed);
@@ -461,7 +461,7 @@ final class TuanTubeSettings {
                 break;
             case NOT_DOWNLOADED:
                 value.setText(mActivity.getString(R.string.tuantube_karaoke_not_downloaded,
-                        TuanTubeSongMenu.karaokeMb(mActivity)));
+                        ChuanTubeSongMenu.karaokeMb(mActivity)));
                 break;
         }
     }
@@ -640,12 +640,12 @@ final class TuanTubeSettings {
     private void customize() {
         LinearLayout card = card();
         row(card, 0, getString(R.string.tuantube_set_brand_name), getString(R.string.tuantube_set_brand_name_summary),
-                TuanTube.brandName(mActivity), false, v -> TuanTube.setBrandName(mActivity, !TuanTube.brandName(mActivity)));
+                ChuanTube.brandName(mActivity), false, v -> ChuanTube.setBrandName(mActivity, !ChuanTube.brandName(mActivity)));
         row(card, R.drawable.ic_menu_edit, getString(R.string.mobile_settings_brand_label),
-                com.newtube.mobile.ui.common.BrandLabel.summary(mActivity, TuanTube.brandLabel(mActivity)), null, true,
-                v -> com.newtube.mobile.ui.common.BrandLabel.ask(mActivity, TuanTube.brandLabel(mActivity),
+                com.newtube.mobile.ui.common.BrandLabel.summary(mActivity, ChuanTube.brandLabel(mActivity)), null, true,
+                v -> com.newtube.mobile.ui.common.BrandLabel.ask(mActivity, ChuanTube.brandLabel(mActivity),
                         getString(R.string.tuantube_name), label -> {
-                            TuanTube.setBrandLabel(mActivity, label);
+                            ChuanTube.setBrandLabel(mActivity, label);
                             rebuild();
                         }));
         // Tuantobe's own Search glow and Typing glow (Settings > Effects there): the same switches.
@@ -659,9 +659,9 @@ final class TuanTubeSettings {
                         !com.newtube.mobile.ui.search.GlowEditText.enabled(mActivity)));
         // TUANTUBE(issue #264): Home's "Listen again" as Speed dial; off keeps Home as it was.
         row(card, 0, getString(R.string.tuantube_speed_dial), getString(R.string.tuantube_speed_dial_summary),
-                TuanTube.speedDial(mActivity), false, v -> TuanTube.setSpeedDial(mActivity, !TuanTube.speedDial(mActivity)));
+                ChuanTube.speedDial(mActivity), false, v -> ChuanTube.setSpeedDial(mActivity, !ChuanTube.speedDial(mActivity)));
         row(card, 0, getString(R.string.tuantube_cover_glow), getString(R.string.tuantube_cover_glow_summary),
-                TuanTube.coverGlow(mActivity), false, v -> TuanTube.setCoverGlow(mActivity, !TuanTube.coverGlow(mActivity)));
+                ChuanTube.coverGlow(mActivity), false, v -> ChuanTube.setCoverGlow(mActivity, !ChuanTube.coverGlow(mActivity)));
         // Tuantobe's High performance mode (one setting for both): the display's top refresh rate.
         row(card, 0, getString(R.string.mobile_settings_high_refresh),
                 mActivity.getString(R.string.mobile_settings_high_refresh_summary,
@@ -714,14 +714,14 @@ final class TuanTubeSettings {
 
     /** "Off", "Dynamic", or the Manual preset's name. */
     private String summary() {
-        if (!TuanTubeEq.isEnabled(mActivity)) {
+        if (!ChuanTubeEq.isEnabled(mActivity)) {
             return getString(R.string.tuantube_eq_off);
         }
-        return TuanTubeEq.mode(mActivity) == TuanTubeEq.DYNAMIC ? getString(R.string.tuantube_eq_dynamic) : presetName();
+        return ChuanTubeEq.mode(mActivity) == ChuanTubeEq.DYNAMIC ? getString(R.string.tuantube_eq_dynamic) : presetName();
     }
 
     private String presetName() {
-        int preset = TuanTubeEq.preset(mActivity);
+        int preset = ChuanTubeEq.preset(mActivity);
         String[] names = mActivity.getResources().getStringArray(R.array.tuantube_eq_presets);
         return preset >= 0 && preset < names.length ? names[preset] : getString(R.string.tuantube_eq_custom);
     }
@@ -729,14 +729,14 @@ final class TuanTubeSettings {
     private void equalizer() {
         LinearLayout card = card();
         row(card, R.drawable.ic_player_equalizer, getString(R.string.tuantube_eq), null,
-                TuanTubeEq.isEnabled(mActivity), false, v -> TuanTubeEq.setEnabled(mActivity, !TuanTubeEq.isEnabled(mActivity)));
+                ChuanTubeEq.isEnabled(mActivity), false, v -> ChuanTubeEq.setEnabled(mActivity, !ChuanTubeEq.isEnabled(mActivity)));
         note(R.string.tuantube_eq_note);
         modes();
 
-        if (TuanTubeEq.mode(mActivity) == TuanTubeEq.DYNAMIC) {
+        if (ChuanTubeEq.mode(mActivity) == ChuanTubeEq.DYNAMIC) {
             header(R.string.tuantube_eq_tone);
             tone();
-            note(TuanTubeEq.isFocused(mActivity) ? R.string.tuantube_eq_tone_note_focused : R.string.tuantube_eq_tone_note_broad);
+            note(ChuanTubeEq.isFocused(mActivity) ? R.string.tuantube_eq_tone_note_focused : R.string.tuantube_eq_tone_note_broad);
         } else {
             header(R.string.tuantube_eq_preset);
             GlassChipTrack presets = presets();
@@ -746,11 +746,11 @@ final class TuanTubeSettings {
                 Haptics.click(presets);
                 String[] names = mActivity.getResources().getStringArray(R.array.tuantube_eq_presets);
                 if (index < names.length) {
-                    TuanTubeEq.setPreset(mActivity, index);
+                    ChuanTubeEq.setPreset(mActivity, index);
                 } else {
-                    TuanTubeEq.setBands(mActivity, TuanTubeEq.bands(mActivity)); // the preset's curve, now your own
+                    ChuanTubeEq.setBands(mActivity, ChuanTubeEq.bands(mActivity)); // the preset's curve, now your own
                 }
-                sliders.show(TuanTubeEq.bands(mActivity));
+                sliders.show(ChuanTubeEq.bands(mActivity));
             };
             note(R.string.tuantube_eq_bands_note);
         }
@@ -783,13 +783,13 @@ final class TuanTubeSettings {
         GlassChipTrack track = new GlassChipTrack(mActivity);
         track.setGlassSource(null);
         track.setChips(Arrays.asList(getString(R.string.tuantube_eq_dynamic), getString(R.string.tuantube_eq_manual)));
-        track.setSelected(TuanTubeEq.mode(mActivity));
+        track.setSelected(ChuanTubeEq.mode(mActivity));
         track.setOnPicked(index -> {
-            if (index == TuanTubeEq.mode(mActivity)) {
+            if (index == ChuanTubeEq.mode(mActivity)) {
                 return;
             }
             Haptics.click(track);
-            TuanTubeEq.setMode(mActivity, index);
+            ChuanTubeEq.setMode(mActivity, index);
             track.postDelayed(this::rebuild, 240);
         });
         frame.addView(track, new FrameLayout.LayoutParams(dp(240), dp(38), Gravity.CENTER_HORIZONTAL));
@@ -810,8 +810,8 @@ final class TuanTubeSettings {
         GlassChipTrack track = new GlassChipTrack(mActivity);
         track.setGlassSource(null);
         track.setChips(labels);
-        int preset = TuanTubeEq.preset(mActivity);
-        track.setSelected(preset == TuanTubeEq.CUSTOM ? names.length : preset);
+        int preset = ChuanTubeEq.preset(mActivity);
+        track.setSelected(preset == ChuanTubeEq.CUSTOM ? names.length : preset);
         track.setOnPicked(index -> {
             if (mPresetsPicked != null) {
                 mPresetsPicked.onPicked(index);
@@ -838,15 +838,15 @@ final class TuanTubeSettings {
             readout.setText(mActivity.getString(R.string.tuantube_eq_tone_readout, signed(pad.mX), signed(pad.mY)));
             pad.setContentDescription(mActivity.getString(R.string.tuantube_eq_tone_desc, signed(pad.mX), signed(pad.mY)));
         };
-        pad.set(TuanTubeEq.toneX(mActivity), TuanTubeEq.toneY(mActivity));
+        pad.set(ChuanTubeEq.toneX(mActivity), ChuanTubeEq.toneY(mActivity));
         show.run();
         pad.mMoved = () -> {
-            TuanTubeEq.setTone(mActivity, pad.mX, pad.mY);
+            ChuanTubeEq.setTone(mActivity, pad.mX, pad.mY);
             show.run();
         };
 
         // Broad / Focused, ticked like a choice dialog's rows, inside the pad's card.
-        boolean focused = TuanTubeEq.isFocused(mActivity);
+        boolean focused = ChuanTubeEq.isFocused(mActivity);
         int[] labels = {R.string.tuantube_eq_broad, R.string.tuantube_eq_focused};
         for (int i = 0; i < 2; i++) {
             card.addView(divider());
@@ -865,11 +865,11 @@ final class TuanTubeSettings {
             check.setVisibility(value == focused ? View.VISIBLE : View.INVISIBLE);
             option.addView(check, new LinearLayout.LayoutParams(dp(22), dp(22)));
             option.setOnClickListener(v -> {
-                if (TuanTubeEq.isFocused(mActivity) == value) {
+                if (ChuanTubeEq.isFocused(mActivity) == value) {
                     return;
                 }
                 Haptics.click(v);
-                TuanTubeEq.setFocused(mActivity, value);
+                ChuanTubeEq.setFocused(mActivity, value);
                 rebuild(); // the ticks, and the note under the card says what it does
             });
             card.addView(option);
@@ -879,14 +879,14 @@ final class TuanTubeSettings {
     private BandSliders bands(GlassChipTrack presets) {
         LinearLayout card = card();
         card.setPadding(0, 0, 0, 0);
-        BandSliders sliders = new BandSliders(mActivity, TuanTubeEq.bands(mActivity));
+        BandSliders sliders = new BandSliders(mActivity, ChuanTubeEq.bands(mActivity));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(270));
         params.setMargins(dp(8), dp(12), dp(8), dp(8));
         card.addView(sliders, params);
         sliders.mChanged = done -> {
-            TuanTubeEq.setBands(mActivity, sliders.mGains);
+            ChuanTubeEq.setBands(mActivity, sliders.mGains);
             if (done) {
-                presets.setSelected(TuanTubeEq.PRESETS.length); // a band moved: the curve is now Custom
+                presets.setSelected(ChuanTubeEq.PRESETS.length); // a band moved: the curve is now Custom
             }
         };
 
@@ -898,9 +898,9 @@ final class TuanTubeSettings {
         reset.setBackgroundResource(selectable());
         reset.setOnClickListener(v -> {
             Haptics.click(v);
-            TuanTubeEq.setPreset(mActivity, 0); // Flat
+            ChuanTubeEq.setPreset(mActivity, 0); // Flat
             presets.setSelected(0);
-            sliders.show(TuanTubeEq.bands(mActivity));
+            sliders.show(ChuanTubeEq.bands(mActivity));
         });
         card.addView(reset);
         return sliders;
@@ -925,7 +925,7 @@ final class TuanTubeSettings {
         card.addView(face, faceParams);
         GlassSlider slider = new GlassSlider(mActivity);
         slider.setMax(12);
-        slider.setProgress(TuanTube.crossfadeSeconds(mActivity));
+        slider.setProgress(ChuanTube.crossfadeSeconds(mActivity));
         slider.setContentDescription(getString(R.string.tuantube_crossfade));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -942,7 +942,7 @@ final class TuanTubeSettings {
                 Haptics.tick(s);
                 show.run();
                 face.set(progress, true);
-                TuanTube.setCrossfadeSeconds(mActivity, progress);
+                ChuanTube.setCrossfadeSeconds(mActivity, progress);
             }
 
             @Override
@@ -957,7 +957,7 @@ final class TuanTubeSettings {
         note(R.string.tuantube_crossfade_note);
         LinearLayout mix = card();
         tip(mix, R.drawable.ic_badge_mix, getString(R.string.tuantube_automix), getString(R.string.tuantube_automix_summary),
-                TuanTube.automix(mActivity), false, v -> TuanTube.setAutomix(mActivity, !TuanTube.automix(mActivity)));
+                ChuanTube.automix(mActivity), false, v -> ChuanTube.setAutomix(mActivity, !ChuanTube.automix(mActivity)));
         volume();
     }
 
@@ -979,7 +979,7 @@ final class TuanTubeSettings {
         card.addView(top);
         GlassSlider slider = new GlassSlider(mActivity);
         slider.setMax(38); // (p + 2) * 5 percent: 10..200
-        slider.setProgress(Math.max(0, Math.min(38, Math.round(TuanTube.volume(mActivity) * 20) - 2)));
+        slider.setProgress(Math.max(0, Math.min(38, Math.round(ChuanTube.volume(mActivity) * 20) - 2)));
         slider.setContentDescription(getString(R.string.tuantube_volume));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -996,8 +996,8 @@ final class TuanTubeSettings {
                 show.run();
                 face.set((progress + 2) * 5, true);
                 float volume = (progress + 2) * 0.05f;
-                TuanTube.setVolume(mActivity, volume);
-                if (TuanTube.isMusic(com.newtube.mobile.ui.playback.MiniPlayerBridge.getVideo())) {
+                ChuanTube.setVolume(mActivity, volume);
+                if (ChuanTube.isMusic(com.newtube.mobile.ui.playback.MiniPlayerBridge.getVideo())) {
                     com.newtube.mobile.player.AudioEffects.applyPlayerVolume(volume); // live, to judge by ear
                 }
             }
@@ -1032,7 +1032,7 @@ final class TuanTubeSettings {
 
         GlassSlider slider = new GlassSlider(mActivity);
         slider.setMax(200);
-        slider.setProgress(Math.round((TuanTubeEq.balance(mActivity) + 1) * 100));
+        slider.setProgress(Math.round((ChuanTubeEq.balance(mActivity) + 1) * 100));
         slider.setContentDescription(getString(R.string.tuantube_eq_balance));
         LinearLayout.LayoutParams sliderParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1051,7 +1051,7 @@ final class TuanTubeSettings {
                     Haptics.tick(s);
                 }
                 show.run();
-                TuanTubeEq.setBalance(mActivity, (s.getProgress() - 100) / 100f);
+                ChuanTubeEq.setBalance(mActivity, (s.getProgress() - 100) / 100f);
             }
 
             @Override
@@ -1223,7 +1223,7 @@ final class TuanTubeSettings {
      * round puck that follows the finger and settles on the nearest dot. A tick per dot crossed.
      */
     private static final class TonePad extends View {
-        private static final int DOTS = TuanTubeEq.TONE_STEPS * 2 + 1;
+        private static final int DOTS = ChuanTubeEq.TONE_STEPS * 2 + 1;
         int mX;
         int mY;
         Runnable mMoved;
@@ -1252,7 +1252,7 @@ final class TuanTubeSettings {
             if (mLiftAnimator != null) {
                 mLiftAnimator.cancel();
             }
-            mLiftAnimator = TuanTubeSettings.lift(mLift, to, a -> {
+            mLiftAnimator = ChuanTubeSettings.lift(mLift, to, a -> {
                 mLift = (float) a.getAnimatedValue();
                 invalidate();
             });
@@ -1279,17 +1279,17 @@ final class TuanTubeSettings {
         }
 
         private float dotX(int step) {
-            return inset() + (step + TuanTubeEq.TONE_STEPS) * cellX();
+            return inset() + (step + ChuanTubeEq.TONE_STEPS) * cellX();
         }
 
         private float dotY(int step) {
-            return inset() + (TuanTubeEq.TONE_STEPS - step) * cellY(); // up is +
+            return inset() + (ChuanTubeEq.TONE_STEPS - step) * cellY(); // up is +
         }
 
         @Override
         protected void onDraw(@NonNull Canvas canvas) {
-            for (int x = -TuanTubeEq.TONE_STEPS; x <= TuanTubeEq.TONE_STEPS; x++) {
-                for (int y = -TuanTubeEq.TONE_STEPS; y <= TuanTubeEq.TONE_STEPS; y++) {
+            for (int x = -ChuanTubeEq.TONE_STEPS; x <= ChuanTubeEq.TONE_STEPS; x++) {
+                for (int y = -ChuanTubeEq.TONE_STEPS; y <= ChuanTubeEq.TONE_STEPS; y++) {
                     mDot.setColor(x == 0 || y == 0 ? mStrong : mFaint);
                     canvas.drawCircle(dotX(x), dotY(y), 2.2f * mDp, mDot);
                 }
@@ -1312,8 +1312,8 @@ final class TuanTubeSettings {
                 case MotionEvent.ACTION_MOVE: {
                     mPuckX = Math.max(inset(), Math.min(getWidth() - inset(), event.getX()));
                     mPuckY = Math.max(inset(), Math.min(getHeight() - inset(), event.getY()));
-                    int x = Math.round((mPuckX - inset()) / cellX()) - TuanTubeEq.TONE_STEPS;
-                    int y = TuanTubeEq.TONE_STEPS - Math.round((mPuckY - inset()) / cellY());
+                    int x = Math.round((mPuckX - inset()) / cellX()) - ChuanTubeEq.TONE_STEPS;
+                    int y = ChuanTubeEq.TONE_STEPS - Math.round((mPuckY - inset()) / cellY());
                     if (x != mX || y != mY) {
                         mX = x;
                         mY = y;
@@ -1417,7 +1417,7 @@ final class TuanTubeSettings {
             if (mLiftAnimator != null) {
                 mLiftAnimator.cancel();
             }
-            mLiftAnimator = TuanTubeSettings.lift(mLift, to, a -> {
+            mLiftAnimator = ChuanTubeSettings.lift(mLift, to, a -> {
                 mLift = (float) a.getAnimatedValue();
                 invalidate();
             });
@@ -1428,7 +1428,7 @@ final class TuanTubeSettings {
         }
 
         private float y(float db) {
-            return zero() - db / TuanTubeEq.MAX_DB * (bottom() - top()) / 2;
+            return zero() - db / ChuanTubeEq.MAX_DB * (bottom() - top()) / 2;
         }
 
         private float x(int band) {
@@ -1452,7 +1452,7 @@ final class TuanTubeSettings {
                 canvas.drawText(signed(mGains[i]), x, top() - 18 * mDp, mText);
                 mText.setColor(mSecondary);
                 mText.setTypeface(com.newtube.mobile.ui.common.AppFont.regular(getContext()));
-                canvas.drawText(TuanTubeEq.LABELS[i], x, bottom() + 30 * mDp, mText);
+                canvas.drawText(ChuanTubeEq.LABELS[i], x, bottom() + 30 * mDp, mText);
             }
         }
 
@@ -1472,8 +1472,8 @@ final class TuanTubeSettings {
                     if (mBand < 0) {
                         return true;
                     }
-                    float db = (zero() - event.getY()) / ((bottom() - top()) / 2) * TuanTubeEq.MAX_DB;
-                    db = Math.max(-TuanTubeEq.MAX_DB, Math.min(TuanTubeEq.MAX_DB, Math.round(db * 2) / 2f));
+                    float db = (zero() - event.getY()) / ((bottom() - top()) / 2) * ChuanTubeEq.MAX_DB;
+                    db = Math.max(-ChuanTubeEq.MAX_DB, Math.min(ChuanTubeEq.MAX_DB, Math.round(db * 2) / 2f));
                     if (db != mGains[mBand]) {
                         if (Math.floor(db) != Math.floor(mGains[mBand])) {
                             Haptics.tick(this);
@@ -1505,7 +1505,7 @@ final class TuanTubeSettings {
         private void describe() {
             StringBuilder text = new StringBuilder();
             for (int i = 0; i < mGains.length; i++) {
-                text.append(TuanTubeEq.LABELS[i]).append(": ").append(signed(mGains[i])).append(" dB. ");
+                text.append(ChuanTubeEq.LABELS[i]).append(": ").append(signed(mGains[i])).append(" dB. ");
             }
             setContentDescription(text);
         }

@@ -811,7 +811,7 @@
         <item name="appFontBlack">tuantobe-custom-black</item>
     </style>
     <!-- TUANTOBE(android auto, issue #253): the car's own theme, read only by the car host (the phone
-         theme's accent is near black there): TuanTube red for the seekbar and highlights. -->
+         theme's accent is near black there): ChuanTube red for the seekbar and highlights. -->
     <style name="Theme.Tuantobe.Car" parent="">
         <item name="android:colorPrimary">@color/tuantube_accent</item>
         <item name="android:colorPrimaryDark">#FF121212</item>

@@ -17,7 +17,7 @@ import com.newtube.mobile.player.Media3PlayerController;
 import com.newtube.mobile.player.Media3PlayerInitializer;
 
 /**
- * TUANTUBE: a true crossfade between TuanTube songs, the outgoing song falling while the next one rises
+ * TUANTUBE: a true crossfade between ChuanTube songs, the outgoing song falling while the next one rises
  * (equal power, so the blend never dips). One player plays one song, so the overlap needs a second
  * one: a sound-only "tail" that plays just the outgoing song's ending.
  *
@@ -32,7 +32,7 @@ import com.newtube.mobile.player.Media3PlayerInitializer;
  * Anything not ready in time (a slow build, a seek, a pause, a Tuantobe video) drops the tail and the
  * song ends as it always did. Off at 0 s.
  *
- * <p>Automix (Beta) makes it a DJ's blend. {@link TuanTubeBeats} finds the beat grid of this song's ending
+ * <p>Automix (Beta) makes it a DJ's blend. {@link ChuanTubeBeats} finds the beat grid of this song's ending
  * (as soon as it plays) and of the next one's opening (once it is known, {@link #analyzeNext}, a minute
  * before the end). The blend then ends where this song's music does (before a fade-out or silence) on a bar
  * line. Only the next song moves (the audible outgoing one never does): stretched, pitch kept, to the outgoing
@@ -42,7 +42,7 @@ import com.newtube.mobile.player.Media3PlayerInitializer;
  * outgoing song fade. After the blend the next song eases back to its own tempo. Grids too weak or tempos
  * too far apart: the plain crossfade.
  */
-final class TuanTubeCrossfade {
+final class ChuanTubeCrossfade {
     interface Host {
         @Nullable Media3PlayerController controller();
 
@@ -51,7 +51,7 @@ final class TuanTubeCrossfade {
 
         @Nullable String videoId();
 
-        /** A TuanTube song plays and its end goes on to more music (not Pause or Close). */
+        /** A ChuanTube song plays and its end goes on to more music (not Pause or Close). */
         boolean crossfades();
 
         /** What the song's own end does. */
@@ -63,7 +63,7 @@ final class TuanTubeCrossfade {
         @Nullable BassSwap mainBass();
     }
 
-    private static final String TAG = "TuanTubeCrossfade";
+    private static final String TAG = "ChuanTubeCrossfade";
     static final long LEAD_MS = 2500;
     private static final long TICK_MS = 50;
     private static final long IDLE_TICK_MS = 500;
@@ -108,14 +108,14 @@ final class TuanTubeCrossfade {
     private float mMainFadeMs;
     private boolean mRunning;
     // Automix: the grids being found or found, by song, and the blend's.
-    @Nullable private TuanTubeBeats.Probe mOutProbe;
-    @Nullable private TuanTubeBeats.Probe mInProbe;
+    @Nullable private ChuanTubeBeats.Probe mOutProbe;
+    @Nullable private ChuanTubeBeats.Probe mInProbe;
     @Nullable private String mOutGridId;
     @Nullable private String mInGridId;
-    @Nullable private TuanTubeBeats.Grid mOutGrid;
-    @Nullable private TuanTubeBeats.Grid mInGrid;
-    @Nullable private TuanTubeBeats.Grid mMixOut;
-    @Nullable private TuanTubeBeats.Grid mMixIn;
+    @Nullable private ChuanTubeBeats.Grid mOutGrid;
+    @Nullable private ChuanTubeBeats.Grid mInGrid;
+    @Nullable private ChuanTubeBeats.Grid mMixOut;
+    @Nullable private ChuanTubeBeats.Grid mMixIn;
     @Nullable private String mMixInId;
     private double mMatch;
     private boolean mAligned;
@@ -135,7 +135,7 @@ final class TuanTubeCrossfade {
     private int mSeeks;
     private long mCheckAt;
 
-    TuanTubeCrossfade(Context context, Host host) {
+    ChuanTubeCrossfade(Context context, Host host) {
         mContext = context; // the activity: made before it has a base context, used only after
         mHost = host;
     }
@@ -156,8 +156,8 @@ final class TuanTubeCrossfade {
 
     /** The blend's length, 0 when off. */
     private long fadeMs() {
-        int seconds = com.newtube.mobile.ui.tuantube.TuanTube.crossfadeSeconds(mContext);
-        if (seconds == 0 && com.newtube.mobile.ui.tuantube.TuanTube.automix(mContext)) seconds = AUTOMIX_DEFAULT_S;
+        int seconds = com.newtube.mobile.ui.tuantube.ChuanTube.crossfadeSeconds(mContext);
+        if (seconds == 0 && com.newtube.mobile.ui.tuantube.ChuanTube.automix(mContext)) seconds = AUTOMIX_DEFAULT_S;
         return seconds * 1000L;
     }
 
@@ -172,7 +172,7 @@ final class TuanTubeCrossfade {
         String currentId = mHost.videoId();
         String nextId = next.getVideoId();
         long fade = fadeMs();
-        if (!mRunning || !com.newtube.mobile.ui.tuantube.TuanTube.automix(mContext) || fade <= 0 || main == null
+        if (!mRunning || !com.newtube.mobile.ui.tuantube.ChuanTube.automix(mContext) || fade <= 0 || main == null
                 || !mHost.crossfades()
                 || current == null || currentId == null || !currentId.equals(current.getVideoId())
                 || nextId == null || current.isLive() || next.isLive() || main.getDuration() == C.TIME_UNSET) {
@@ -191,7 +191,7 @@ final class TuanTubeCrossfade {
 
     /** Automix: finds the beat of the playing song's ending, once per song, as soon as it plays. */
     private void probeEnding(Media3PlayerController controller, ExoPlayer main, @Nullable String id) {
-        if (id == null || id.equals(mOutGridId) || !com.newtube.mobile.ui.tuantube.TuanTube.automix(mContext)
+        if (id == null || id.equals(mOutGridId) || !com.newtube.mobile.ui.tuantube.ChuanTube.automix(mContext)
                 || !main.isPlaying() || fadeMs() <= 0 || !mHost.crossfades()) {
             return;
         }
@@ -214,7 +214,7 @@ final class TuanTubeCrossfade {
      */
     @Nullable
     private long[] planBlend(String id, long duration, long fade) {
-        TuanTubeBeats.Grid out = id.equals(mOutGridId) ? mOutGrid : null;
+        ChuanTubeBeats.Grid out = id.equals(mOutGridId) ? mOutGrid : null;
         if (out == null) return null;
         double end = Math.min(duration, out.musicEndMs());
         if (!out.strong()) { // no beat to trust, but where the music ends still holds: fade out by then
@@ -234,13 +234,13 @@ final class TuanTubeCrossfade {
     }
 
     private void probe(Media3PlayerController controller, MediaItemFormatInfo info, long fromMs, long lengthMs,
-                       boolean out, java.util.function.Consumer<TuanTubeBeats.Grid> done) {
+                       boolean out, java.util.function.Consumer<ChuanTubeBeats.Grid> done) {
         String id = info.getVideoId();
         if (out && mOutProbe != null) mOutProbe.release();
         if (!out && mInProbe != null) mInProbe.release();
         controller.buildSourceAsync(info, source -> {
             if (source == null || !mRunning || !id.equals(out ? mOutGridId : mInGridId)) return;
-            TuanTubeBeats.Probe probe = new TuanTubeBeats.Probe(mContext, source, fromMs, lengthMs,
+            ChuanTubeBeats.Probe probe = new ChuanTubeBeats.Probe(mContext, source, fromMs, lengthMs,
                     (out ? "out " : "in ") + id, done);
             if (out) mOutProbe = probe; else mInProbe = probe;
         });
@@ -463,10 +463,10 @@ final class TuanTubeCrossfade {
 
     /** Automix: the next song ({@code inId}) started; beat-match it if both grids hold and the tempos are close. */
     private void startMix(@Nullable String inId) {
-        TuanTubeBeats.Grid out = mMixOut;
-        TuanTubeBeats.Grid in = inId != null && inId.equals(mInGridId) ? mInGrid : null;
+        ChuanTubeBeats.Grid out = mMixOut;
+        ChuanTubeBeats.Grid in = inId != null && inId.equals(mInGridId) ? mInGrid : null;
         if (out == null || in == null || !in.strong() || mTail == null) {
-            if (com.newtube.mobile.ui.tuantube.TuanTube.automix(mContext)) {
+            if (com.newtube.mobile.ui.tuantube.ChuanTube.automix(mContext)) {
                 Log.d(TAG, "automix off: out=" + out + " in=" + in);
             }
             bass(1f, 0);

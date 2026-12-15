@@ -615,7 +615,7 @@ public class VideoStateController extends BasePlayerController {
         }
     }
 
-    /** TUANTUBE: songs TuanTube plays keep their own history (on the phone), never YouTube's. */
+    /** TUANTUBE: songs ChuanTube plays keep their own history (on the phone), never YouTube's. */
     @androidx.annotation.Nullable
     public static java.util.function.Predicate<Video> sOwnHistory;
 
@@ -708,7 +708,7 @@ public class VideoStateController extends BasePlayerController {
         getPlayer().setVolume(own != null ? own : getPlayerData().getPlayerVolume());
     }
 
-    /** TUANTUBE: a TuanTube song plays at TuanTube's own volume (null: Tuantobe's Player volume). */
+    /** TUANTUBE: a ChuanTube song plays at ChuanTube's own volume (null: Tuantobe's Player volume). */
     @androidx.annotation.Nullable
     public static java.util.function.BiFunction<android.content.Context, Video, Float> sOwnVolume;
 

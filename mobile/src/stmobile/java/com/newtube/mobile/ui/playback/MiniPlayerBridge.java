@@ -350,15 +350,15 @@ public final class MiniPlayerBridge {
     }
 
     /**
-     * TUANTUBE: a Tuantobe screen ({@code music} false) or TuanTube ({@code music} true) comes to the
+     * TUANTUBE: a Tuantobe screen ({@code music} false) or ChuanTube ({@code music} true) comes to the
      * front. The other side's song or video never plays or shows there: it pauses, and this side's
      * own parked session, if any, comes back paused in its place. True when the docked session is
      * now this side's (show it), false when there is none for this side (hide the card).
      */
-    /** TuanTube's Streaming quality changed: the song playing (if one is) takes it now. */
+    /** ChuanTube's Streaming quality changed: the song playing (if one is) takes it now. */
     public static void applyMusicQuality() {
         MobilePlaybackActivity activity = sActivity.get();
-        if (activity != null) activity.applyTuanTubeQuality();
+        if (activity != null) activity.applyChuanTubeQuality();
     }
 
     public static boolean claim(boolean music) {
@@ -369,11 +369,11 @@ public final class MiniPlayerBridge {
         MobilePlaybackActivity activity = sActivity.get();
         // TUANTUBE(song pill): a song playing when Tuantobe comes to the front plays on there in its own pill
         if (music) {
-            com.newtube.mobile.ui.tuantube.TuantobeSongPill.hide(); // back in TuanTube: its own pill has the song
+            com.newtube.mobile.ui.tuantube.TuantobeSongPill.hide(); // back in ChuanTube: its own pill has the song
         } else if (com.newtube.mobile.ui.tuantube.TuantobeSongPill.show()) {
             return false;
         }
-        if (com.newtube.mobile.ui.tuantube.TuanTube.isMusic(activity.getVideo()) == music) {
+        if (com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(activity.getVideo()) == music) {
             return true;
         }
         activity.getSharedPlayer().pause();
@@ -381,7 +381,7 @@ public final class MiniPlayerBridge {
     }
 
     /**
-     * Close from the bar's X. TUANTUBE: when the other side (Tuantobe or TuanTube) has a parked session,
+     * Close from the bar's X. TUANTUBE: when the other side (Tuantobe or ChuanTube) has a parked session,
      * it takes the player back, paused and hidden here, and true is returned: the caller puts back the
      * volume it lowered for the close. Otherwise {@link #closeAll()}.
      */

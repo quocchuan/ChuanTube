@@ -515,8 +515,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private PlaybackPresenter mPresenter;
     private Media3PlayerInitializer mPlayerInitializer;
     private Media3PlayerController mExoPlayerController;
-    /** TUANTUBE: the crossfade between TuanTube songs (Settings > Crossfade; off at 0 s). */
-    private final TuanTubeCrossfade mCrossfade = new TuanTubeCrossfade(this, new TuanTubeCrossfade.Host() {
+    /** TUANTUBE: the crossfade between ChuanTube songs (Settings > Crossfade; off at 0 s). */
+    private final ChuanTubeCrossfade mCrossfade = new ChuanTubeCrossfade(this, new ChuanTubeCrossfade.Host() {
         @Override
         public Media3PlayerController controller() {
             return mExoPlayerController;
@@ -537,8 +537,8 @@ public class MobilePlaybackActivity extends MobileActivity
         public boolean crossfades() {
             Video video = getVideo();
             if (video == null || video.finishOnEnded || mPresenter == null
-                    || !com.newtube.mobile.ui.tuantube.TuanTube.isMusic(video)
-                    || !com.newtube.mobile.ui.tuantube.TuanTube.musicPlayer(MobilePlaybackActivity.this)) {
+                    || !com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(video)
+                    || !com.newtube.mobile.ui.tuantube.ChuanTube.musicPlayer(MobilePlaybackActivity.this)) {
                 return false;
             }
             int mode = com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.apply(
@@ -554,7 +554,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         @Override
         public int maxAudioBitrate() {
-            return com.newtube.mobile.ui.tuantube.TuanTube.maxAudioBitrate(MobilePlaybackActivity.this);
+            return com.newtube.mobile.ui.tuantube.ChuanTube.maxAudioBitrate(MobilePlaybackActivity.this);
         }
 
         @Override
@@ -617,11 +617,11 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean mBackgroundAudioMode;
     /** TUANTOBE(audio-only): the headphones button is on - the video track stays dropped on screen too. */
     private boolean mAudioOnly;
-    /** TUANTUBE: the music look, made the first time a TuanTube song plays (else never). */
+    /** TUANTUBE: the music look, made the first time a ChuanTube song plays (else never). */
     @Nullable
-    private TuanTubePlayerSkin mTuanTube;
+    private ChuanTubePlayerSkin mChuanTube;
     /** TUANTUBE: sound-only was switched on for a song, so the next plain video turns it back off. */
-    private boolean mTuanTubeAudioOnly;
+    private boolean mChuanTubeAudioOnly;
     /** TUANTOBE(audio-only): the live session's state, for the mini card's headphones button. */
     static volatile boolean sAudioOnly;
     static final String EXTRA_AUDIO_TOGGLE = "toggle";
@@ -2420,8 +2420,8 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
-        if (mTuanTube != null) {
-            mTuanTube.restore(); // TUANTUBE: back from the mini card, the music look comes back
+        if (mChuanTube != null) {
+            mChuanTube.restore(); // TUANTUBE: back from the mini card, the music look comes back
         }
         if (MiniPlayerBridge.isActive() && MiniPip.isHostEntering()) {
             // TUANTOBE(mini-pip): resumed only because Home under us left for its PiP task; the
@@ -3053,7 +3053,7 @@ public class MobilePlaybackActivity extends MobileActivity
         });
     }
 
-    // TUANTUBE: Tuantobe and TuanTube share this one player but each keeps its own session. The side
+    // TUANTUBE: Tuantobe and ChuanTube share this one player but each keeps its own session. The side
     // whose song or video is replaced by the other side's parks it here; going back to that side
     // brings it back paused where it was (MiniPlayerBridge.claim), parking the other one in turn.
     private static final class Parked {
@@ -3075,8 +3075,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 || Helpers.equals(item.videoId, previous.videoId)) {
             return;
         }
-        boolean music = com.newtube.mobile.ui.tuantube.TuanTube.isMusic(previous);
-        if (music == com.newtube.mobile.ui.tuantube.TuanTube.isMusic(item)) {
+        boolean music = com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(previous);
+        if (music == com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(item)) {
             return;
         }
         Parked parked = new Parked();
@@ -3112,7 +3112,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * the closed one is gone (not parked). False when the other side has none: close as before.
      */
     boolean closeToParked() {
-        boolean music = com.newtube.mobile.ui.tuantube.TuanTube.isMusic(getVideo());
+        boolean music = com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(getVideo());
         if (!restoreParked(!music)) {
             return false;
         }
@@ -3350,7 +3350,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 : super.contentInsets(insets);
         // TUANTUBE(status bar): the song's blurred cover runs up under the status bar (the skin keeps
         // its handle clear of it); the watch page under the skin is hidden meanwhile.
-        return mTuanTube != null && mTuanTube.isShown() ? Insets.of(bars.left, 0, bars.right, bars.bottom) : bars;
+        return mChuanTube != null && mChuanTube.isShown() ? Insets.of(bars.left, 0, bars.right, bars.bottom) : bars;
     }
 
     /**
@@ -4120,7 +4120,7 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     private void setAudioOnly(boolean audioOnly, boolean announce) {
-        mTuanTubeAudioOnly = false; // a choice made here is the user's; TuanTube sets it again after its own
+        mChuanTubeAudioOnly = false; // a choice made here is the user's; ChuanTube sets it again after its own
         mAudioOnly = audioOnly;
         sAudioOnly = audioOnly;
         mAudioButton.setSelected(audioOnly);
@@ -4135,48 +4135,48 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     // ---------------------------------------------------------------------------------
-    // TUANTUBE: a song started from TuanTube plays here in the music look. Nothing below runs for a
-    // Tuantobe video: updateTuanTube only hides a skin that exists and undoes TuanTube's own sound-only.
+    // TUANTUBE: a song started from ChuanTube plays here in the music look. Nothing below runs for a
+    // Tuantobe video: updateChuanTube only hides a skin that exists and undoes ChuanTube's own sound-only.
 
-    /** TuanTube's Streaming quality changed: the song playing takes it at once. */
-    void applyTuanTubeQuality() {
-        if (mExoPlayerController != null && com.newtube.mobile.ui.tuantube.TuanTube.isMusic(getVideo())) {
-            mExoPlayerController.setMaxAudioBitrate(com.newtube.mobile.ui.tuantube.TuanTube.maxAudioBitrate(this));
+    /** ChuanTube's Streaming quality changed: the song playing takes it at once. */
+    void applyChuanTubeQuality() {
+        if (mExoPlayerController != null && com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(getVideo())) {
+            mExoPlayerController.setMaxAudioBitrate(com.newtube.mobile.ui.tuantube.ChuanTube.maxAudioBitrate(this));
         }
     }
 
-    private void updateTuanTube(@Nullable Video item) {
-        boolean music = item != null && com.newtube.mobile.ui.tuantube.TuanTube.isMusic(item)
-                && com.newtube.mobile.ui.tuantube.TuanTube.musicPlayer(this);
-        com.newtube.mobile.ui.tuantube.TuanTubeEq.setPlaying(music); // TuanTube's equalizer: its songs only
-        if (mExoPlayerController != null) { // TuanTube's Streaming quality: its songs only
+    private void updateChuanTube(@Nullable Video item) {
+        boolean music = item != null && com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(item)
+                && com.newtube.mobile.ui.tuantube.ChuanTube.musicPlayer(this);
+        com.newtube.mobile.ui.tuantube.ChuanTubeEq.setPlaying(music); // ChuanTube's equalizer: its songs only
+        if (mExoPlayerController != null) { // ChuanTube's Streaming quality: its songs only
             mExoPlayerController.setMaxAudioBitrate(music
-                    ? com.newtube.mobile.ui.tuantube.TuanTube.maxAudioBitrate(this) : Integer.MAX_VALUE);
+                    ? com.newtube.mobile.ui.tuantube.ChuanTube.maxAudioBitrate(this) : Integer.MAX_VALUE);
         }
         if (!music) {
-            if (mTuanTube != null) {
-                mTuanTube.hide();
+            if (mChuanTube != null) {
+                mChuanTube.hide();
                 ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
             }
-            if (item != null && mTuanTubeAudioOnly && mAudioOnly) {
-                setAudioOnly(false, false); // TuanTube turned it on; the video gets its picture back
+            if (item != null && mChuanTubeAudioOnly && mAudioOnly) {
+                setAudioOnly(false, false); // ChuanTube turned it on; the video gets its picture back
             }
             return;
         }
-        if (mTuanTube == null) {
-            mTuanTube = new TuanTubePlayerSkin(findViewById(R.id.mobile_player_container), tuanTubeControls());
+        if (mChuanTube == null) {
+            mChuanTube = new ChuanTubePlayerSkin(findViewById(R.id.mobile_player_container), tuanTubeControls());
         }
-        mTuanTube.bind(item);
-        mTuanTube.show();
+        mChuanTube.bind(item);
+        mChuanTube.show();
         ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
-        if (com.newtube.mobile.ui.tuantube.TuanTube.audioOnly(this) && !mAudioOnly) {
+        if (com.newtube.mobile.ui.tuantube.ChuanTube.audioOnly(this) && !mAudioOnly) {
             setAudioOnly(true, false);
-            mTuanTubeAudioOnly = true;
+            mChuanTubeAudioOnly = true;
         }
     }
 
-    private TuanTubePlayerSkin.Controls tuanTubeControls() {
-        return new TuanTubePlayerSkin.Controls() {
+    private ChuanTubePlayerSkin.Controls tuanTubeControls() {
+        return new ChuanTubePlayerSkin.Controls() {
             @Override public long position() {
                 return mExoPlayerController != null ? mExoPlayerController.getPositionMs() : 0;
             }
@@ -4219,7 +4219,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 return new ArrayList<>(mRelatedVideos);
             }
             @Override public void play(Video video) {
-                com.newtube.mobile.ui.tuantube.TuanTube.keep(video);
+                com.newtube.mobile.ui.tuantube.ChuanTube.keep(video);
                 onRelatedClicked(video);
             }
             @Override public void like() {
@@ -4232,7 +4232,7 @@ public class MobilePlaybackActivity extends MobileActivity
                         == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI.BUTTON_ON;
             }
             @Override public void more() {
-                showTuanTubeMenu();
+                showChuanTubeMenu();
             }
             @Nullable @Override public androidx.media3.common.Format audioFormat() {
                 return mExoPlayerController != null ? mExoPlayerController.getPlayingAudioFormat() : null;
@@ -4241,42 +4241,42 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * TUANTUBE: the music player's More is the song's own glass menu, as on TuanTube's lists, with
+     * TUANTUBE: the music player's More is the song's own glass menu, as on ChuanTube's lists, with
      * the player's rows: Upgrade quality (only while Streaming quality caps the sound), Sleep timer,
      * Lyrics offset and Send log.
      */
     /** TUANTUBE: a song is playing, so the sleep timer says song instead of video. */
     private boolean tuanTubeSong() {
-        return com.newtube.mobile.ui.tuantube.TuanTube.isMusic(getVideo());
+        return com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(getVideo());
     }
 
-    private void showTuanTubeMenu() {
+    private void showChuanTubeMenu() {
         Video video = getVideo();
         if (video == null || isFinishing()) {
             return;
         }
-        com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row upgrade =
-                com.newtube.mobile.ui.tuantube.TuanTube.maxAudioBitrate(this) < Integer.MAX_VALUE && mExoPlayerController != null
-                ? new com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row(R.drawable.ic_tuantube_upgrade, R.string.tuantube_upgrade_quality, () -> {
+        com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row upgrade =
+                com.newtube.mobile.ui.tuantube.ChuanTube.maxAudioBitrate(this) < Integer.MAX_VALUE && mExoPlayerController != null
+                ? new com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row(R.drawable.ic_tuantube_upgrade, R.string.tuantube_upgrade_quality, () -> {
                     mExoPlayerController.setMaxAudioBitrate(Integer.MAX_VALUE); // this song; the next one takes the setting again
                     com.newtube.mobile.ui.common.MobileSnackbar.show(this, R.string.tuantube_upgraded);
                 }) : null;
-        com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.showForPlayer(this, video,
+        com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.showForPlayer(this, video,
                 () -> getOnBackPressedDispatcher().onBackPressed(), upgrade,
-                new com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row(R.drawable.ic_player_sleep_timer,
+                new com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row(R.drawable.ic_player_sleep_timer,
                         R.string.mobile_player_sleep_timer, this::showSleepTimerSheet),
-                new com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row(R.drawable.ic_player_speed,
+                new com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row(R.drawable.ic_player_speed,
                         R.string.mobile_player_speed, this::showSpeedSheet),
-                new com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row(R.drawable.ic_player_volume_up,
+                new com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row(R.drawable.ic_player_volume_up,
                         R.string.tuantube_volume, this::playerVolumeLabel, this::showVolumeSheet),
-                com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.karaoke(this),
-                new com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row(R.drawable.ic_tuantube_video, R.string.tuantube_canvas,
-                        () -> com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.canvas(this, video, mTuanTube.canvasIsLoop(),
-                                () -> mTuanTube.reloadCanvas(video))),
-                new com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row(R.drawable.ic_mobile_tune, R.string.tuantube_lyrics_offset,
-                        () -> com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.lyricsOffset(this,
-                                mTuanTube::lyricsOffset, mTuanTube::setLyricsOffset)),
-                new com.newtube.mobile.ui.tuantube.TuanTubeSongMenu.Row(R.drawable.ic_about_bug_report, R.string.tuantube_send_log,
+                com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.karaoke(this),
+                new com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row(R.drawable.ic_tuantube_video, R.string.tuantube_canvas,
+                        () -> com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.canvas(this, video, mChuanTube.canvasIsLoop(),
+                                () -> mChuanTube.reloadCanvas(video))),
+                new com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row(R.drawable.ic_mobile_tune, R.string.tuantube_lyrics_offset,
+                        () -> com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.lyricsOffset(this,
+                                mChuanTube::lyricsOffset, mChuanTube::setLyricsOffset)),
+                new com.newtube.mobile.ui.tuantube.ChuanTubeSongMenu.Row(R.drawable.ic_about_bug_report, R.string.tuantube_send_log,
                         () -> com.liskovsoft.smartyoutubetv2.common.misc.DiagnosticLog.share(this)));
     }
 
@@ -8124,8 +8124,8 @@ public class MobilePlaybackActivity extends MobileActivity
             return PlayerContainerLayout.SWIPE_NONE;
         }
         mSwipeDownRawX = downRawX;
-        if (mTuanTube != null && mTuanTube.isShown()) { // TUANTUBE: the music look only swipes down, to minimize
-            return direction == PlayerContainerLayout.DOWN && canStartDismissDrag() && !mTuanTube.holdsSwipeDown()
+        if (mChuanTube != null && mChuanTube.isShown()) { // TUANTUBE: the music look only swipes down, to minimize
+            return direction == PlayerContainerLayout.DOWN && canStartDismissDrag() && !mChuanTube.holdsSwipeDown()
                     ? SWIPE_MINIMIZE : PlayerContainerLayout.SWIPE_NONE;
         }
         boolean vertical = direction == PlayerContainerLayout.UP || direction == PlayerContainerLayout.DOWN;
@@ -8842,10 +8842,10 @@ public class MobilePlaybackActivity extends MobileActivity
         // background more slowly. This reads as a black sheet becoming transparent while the live
         // video remains fully opaque above it.
         float contentAlpha = Math.max(0f, 1f - f * 5f);
-        if (mTuanTube != null && mTuanTube.isShown()) {
-            // TUANTUBE: the music page slides down after the finger, over a blurring TuanTube; the
+        if (mChuanTube != null && mChuanTube.isShown()) {
+            // TUANTUBE: the music page slides down after the finger, over a blurring ChuanTube; the
             // (sound-only) video box it covered would fly to a card corner the pill is not at.
-            mTuanTube.follow(f);
+            mChuanTube.follow(f);
             mVideoArea.setAlpha(f > 0f ? 0f : 1f);
         }
         if (mWatchContent != null) {
@@ -8985,8 +8985,8 @@ public class MobilePlaybackActivity extends MobileActivity
         mMorphFraction = 0f;
         updateHdrOutput();
         mMorphOverOwnBackdrop = false;
-        if (mTuanTube != null && mTuanTube.isShown()) {
-            mTuanTube.follow(0f);
+        if (mChuanTube != null && mChuanTube.isShown()) {
+            mChuanTube.follow(0f);
             mVideoArea.setAlpha(1f);
         }
         mVideoArea.setScaleX(1f);
@@ -9411,11 +9411,11 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mPresenter != null) {
             mPresenter.onFinish();
         }
-        // finishReally(false) (not finish()): the card's host (Browse or TuanTube) is already in the
+        // finishReally(false) (not finish()): the card's host (Browse or ChuanTube) is already in the
         // foreground; finish()'s root-screen branch would send the whole app to the background when
         // the player was deep-linked (no parent view), yanking Browse away mid-scroll. And no parent
         // launch either: with the player at the task's root it relaunched Tuantobe's Home over
-        // TuanTube when a song's card was swiped away.
+        // ChuanTube when a song's card was swiped away.
         finishReally(false);
     }
 
@@ -9517,8 +9517,8 @@ public class MobilePlaybackActivity extends MobileActivity
             return false;
         }
         // TUANTUBE: a music app plays the next song at once; the countdown held it ~5 s and broke the crossfade.
-        if (com.newtube.mobile.ui.tuantube.TuanTube.isMusic(getVideo())
-                && com.newtube.mobile.ui.tuantube.TuanTube.musicPlayer(this)) {
+        if (com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(getVideo())
+                && com.newtube.mobile.ui.tuantube.ChuanTube.musicPlayer(this)) {
             return false;
         }
         showControls(false);
@@ -11172,9 +11172,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 : getResources().getQuantityString(R.plurals.mobile_settings_minutes, minutes, minutes);
     }
 
-    /** The volume this player plays at: a song's TuanTube Volume, or a video's Player volume, 0.1 to 2. */
+    /** The volume this player plays at: a song's ChuanTube Volume, or a video's Player volume, 0.1 to 2. */
     private float playerVolume() {
-        return tuanTubeSong() ? com.newtube.mobile.ui.tuantube.TuanTube.volume(this)
+        return tuanTubeSong() ? com.newtube.mobile.ui.tuantube.ChuanTube.volume(this)
                 : PlayerData.instance(this).getPlayerVolume();
     }
 
@@ -11183,8 +11183,8 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * Volume boost from the player's menu (Tuantobe's gear and TuanTube's More), the same 10%..200%
-     * slider as Settings > Player volume and TuanTube's Volume, so it's not three pages deep.
+     * Volume boost from the player's menu (Tuantobe's gear and ChuanTube's More), the same 10%..200%
+     * slider as Settings > Player volume and ChuanTube's Volume, so it's not three pages deep.
      */
     private void showVolumeSheet() {
         cancelAutoHide();
@@ -11245,7 +11245,7 @@ public class MobilePlaybackActivity extends MobileActivity
             public void onStopTrackingTouch(android.widget.SeekBar s) {
                 face.release();
                 float volume = (s.getProgress() + 2) * 0.05f;
-                if (song) com.newtube.mobile.ui.tuantube.TuanTube.setVolume(MobilePlaybackActivity.this, volume);
+                if (song) com.newtube.mobile.ui.tuantube.ChuanTube.setVolume(MobilePlaybackActivity.this, volume);
                 else PlayerData.instance(MobilePlaybackActivity.this).setPlayerVolume(volume);
             }
         });
@@ -11328,7 +11328,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     private void applySpeed(float speed, boolean confirm) {
         if (tuanTubeSong()) { // TUANTOBE(issue #265): songs' own speed; the videos' stays as it was
-            com.newtube.mobile.ui.tuantube.TuanTube.setSpeed(this, speed);
+            com.newtube.mobile.ui.tuantube.ChuanTube.setSpeed(this, speed);
             setSpeed(speed);
             if (confirm) {
                 com.newtube.mobile.ui.common.MobileSnackbar.show(this, getString(R.string.mobile_speed_toast, speedLabel(speed)));
@@ -13558,7 +13558,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     public void setSpeed(float speed) {
         if (tuanTubeSong()) { // TUANTOBE(issue #265): a song keeps its own speed, and the video speed stays saved
-            mExoPlayerController.setSpeed(com.newtube.mobile.ui.tuantube.TuanTube.speed(this), false);
+            mExoPlayerController.setSpeed(com.newtube.mobile.ui.tuantube.ChuanTube.speed(this), false);
             return;
         }
         mExoPlayerController.setSpeed(speed);
@@ -13734,7 +13734,7 @@ public class MobilePlaybackActivity extends MobileActivity
             maybeShowLoadingStill(item);
             showAudioCover(item); // TUANTOBE(audio-only): the next video's thumbnail
             updateMusicPill(item);
-            updateTuanTube(item);
+            updateChuanTube(item);
         });
 
         // LOADING SKELETON: a new video is being set on the view and its related feed hasn't landed

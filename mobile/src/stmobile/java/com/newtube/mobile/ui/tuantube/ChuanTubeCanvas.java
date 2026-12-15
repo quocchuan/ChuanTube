@@ -45,20 +45,20 @@ import okhttp3.Response;
 /**
  * A song's canvas: a short silent loop over its cover. Asked of, in order:
  * <ol>
- * <li>Spotify's own canvas, when "Spotify canvas first" is on and Spotify is signed in ({@link TuanTubeSpotify});</li>
+ * <li>Spotify's own canvas, when "Spotify canvas first" is on and Spotify is signed in ({@link ChuanTubeSpotify});</li>
  * <li>an animated cover: Apple Music's motion artwork, Tidal's video cover, then the community canvas
  *     list (the one BitChord reads);</li>
  * <li>a music-video loop: a few seconds of the song's official music video, picked from its most
  *     replayed moment, fetched once (on Wi-Fi unless allowed on mobile data) and played from the phone after.</li>
  * </ol>
- * Each source can be switched off in TuanTube's settings; a song can be left without one, or without its
+ * Each source can be switched off in ChuanTube's settings; a song can be left without one, or without its
  * video, from the player's menu. Cover and Spotify answers are remembered for the run, a miss too.
  *
  * <p>Everything here uses its own plain connection, not the app's InnerTube client: its interceptors
  * add YouTube's headers, which have no business going to someone else's server. The music video's
  * bytes come through {@link StreamFetcher} (Tuantobe's media client), like a download's.
  */
-public final class TuanTubeCanvas {
+public final class ChuanTubeCanvas {
     /** What the player plays: a link or a file, the whole of it or {@code startMs..endMs} round and round. */
     public static final class Clip {
         public final String uri;
@@ -95,13 +95,13 @@ public final class TuanTubeCanvas {
     private static String sAppleToken;
     private static long sAppleTokenUntil;
 
-    private TuanTubeCanvas() {
+    private ChuanTubeCanvas() {
     }
 
     // ------------------------------------------------------------------------------ settings
 
     public static boolean covers(Context c) {
-        return TuanTube.prefs(c).getBoolean("canvas_covers", true);
+        return ChuanTube.prefs(c).getBoolean("canvas_covers", true);
     }
 
     public static void setCovers(Context c, boolean on) {
@@ -109,7 +109,7 @@ public final class TuanTubeCanvas {
     }
 
     public static boolean videoLoops(Context c) {
-        return TuanTube.prefs(c).getBoolean("canvas_video", true);
+        return ChuanTube.prefs(c).getBoolean("canvas_video", true);
     }
 
     public static void setVideoLoops(Context c, boolean on) {
@@ -117,7 +117,7 @@ public final class TuanTubeCanvas {
     }
 
     public static boolean spotifyFirst(Context c) {
-        return TuanTube.prefs(c).getBoolean("canvas_spotify", false);
+        return ChuanTube.prefs(c).getBoolean("canvas_spotify", false);
     }
 
     public static void setSpotifyFirst(Context c, boolean on) {
@@ -126,7 +126,7 @@ public final class TuanTubeCanvas {
 
     /** Music-video loops may be fetched on mobile data (off: Wi-Fi only). Data Saver never fetches them. */
     public static boolean loopsOnMobile(Context c) {
-        return TuanTube.prefs(c).getBoolean("canvas_mobile", false);
+        return ChuanTube.prefs(c).getBoolean("canvas_mobile", false);
     }
 
     public static void setLoopsOnMobile(Context c, boolean on) {
@@ -135,7 +135,7 @@ public final class TuanTubeCanvas {
 
     /** Lighter loops: cut from the 480p stream instead of 720p, about half the size. */
     public static boolean lighter(Context c) {
-        return TuanTube.prefs(c).getBoolean("canvas_light", false);
+        return ChuanTube.prefs(c).getBoolean("canvas_light", false);
     }
 
     public static void setLighter(Context c, boolean on) {
@@ -143,7 +143,7 @@ public final class TuanTubeCanvas {
     }
 
     private static void put(Context c, String key, boolean on) {
-        TuanTube.prefs(c).edit().putBoolean(key, on).apply();
+        ChuanTube.prefs(c).edit().putBoolean(key, on).apply();
         synchronized (COVERS) {
             SPOTIFY.clear(); // a source switched: every song asks again
             COVERS.clear();
@@ -172,7 +172,7 @@ public final class TuanTubeCanvas {
 
     /** The song's music-video loop moves on to its next most replayed part. */
     public static void nextPart(Context c, String songId) {
-        SharedPreferences p = TuanTube.prefs(c);
+        SharedPreferences p = ChuanTube.prefs(c);
         p.edit().putInt("canvas_part_" + songId, p.getInt("canvas_part_" + songId, 0) + 1).apply();
     }
 
@@ -185,13 +185,13 @@ public final class TuanTubeCanvas {
     }
 
     private static boolean inSet(Context c, String key, String id) {
-        return TuanTube.prefs(c).getStringSet(key, java.util.Collections.emptySet()).contains(id);
+        return ChuanTube.prefs(c).getStringSet(key, java.util.Collections.emptySet()).contains(id);
     }
 
     private static void toSet(Context c, String key, String id, boolean in) {
-        Set<String> set = new HashSet<>(TuanTube.prefs(c).getStringSet(key, java.util.Collections.emptySet()));
+        Set<String> set = new HashSet<>(ChuanTube.prefs(c).getStringSet(key, java.util.Collections.emptySet()));
         if (in) set.add(id); else set.remove(id);
-        TuanTube.prefs(c).edit().putStringSet(key, set).apply();
+        ChuanTube.prefs(c).edit().putStringSet(key, set).apply();
     }
 
     /**
@@ -214,9 +214,9 @@ public final class TuanTubeCanvas {
         if (video == null || video.videoId == null) return;
         Context app = context.getApplicationContext();
         String id = video.videoId;
-        MusicApi.Item item = TuanTube.item(video);
+        MusicApi.Item item = ChuanTube.item(video);
         String title = item.title != null ? item.title : video.getTitle();
-        String artist = item.artist != null ? item.artist : TuanTube.artist(item.subtitle != null ? item.subtitle : video.getAuthor());
+        String artist = item.artist != null ? item.artist : ChuanTube.artist(item.subtitle != null ? item.subtitle : video.getAuthor());
         String album = item.album;
         long durationMs = durationMs(item.duration);
         WORKER.execute(() -> {
@@ -235,8 +235,8 @@ public final class TuanTubeCanvas {
     private static Clip lookup(Context c, String id, @Nullable String title, @Nullable String artist,
                                @Nullable String album, long durationMs) throws Exception {
         if (isOff(c, id) || title == null || artist == null) return null;
-        if (spotifyFirst(c) && TuanTubeSpotify.signedIn()) {
-            String url = remembered(SPOTIFY, id, () -> TuanTubeSpotify.canvas(c, title, artist, durationMs));
+        if (spotifyFirst(c) && ChuanTubeSpotify.signedIn()) {
+            String url = remembered(SPOTIFY, id, () -> ChuanTubeSpotify.canvas(c, title, artist, durationMs));
             if (url != null) return new Clip(url, 0, 0);
         }
         if (covers(c)) {
@@ -420,7 +420,7 @@ public final class TuanTubeCanvas {
             }
         }
         if (omv == null || omv.isEmpty()) return null;
-        int part = TuanTube.prefs(c).getInt("canvas_part_" + songId, 0);
+        int part = ChuanTube.prefs(c).getInt("canvas_part_" + songId, 0);
         boolean light = lighter(c);
         File dir = new File(c.getCacheDir(), "canvas");
         String prefix = omv + "_" + part + (light ? "l" : "") + "_";

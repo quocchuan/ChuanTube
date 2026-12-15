@@ -34,17 +34,17 @@ import java.util.concurrent.Executors;
 
 /**
  * TUANTUBE: the music side of Tuantobe. Its own settings (prefs "tuantube"), its worker, and the
- * music session the player reads: a song played from TuanTube carries a playlist id (the album's,
+ * music session the player reads: a song played from ChuanTube carries a playlist id (the album's,
  * or YouTube Music's radio "RDAMVM" + id), and every video of that playlist - the radio's next
  * songs too - opens in the music player instead of the video one.
  */
-public final class TuanTube {
+public final class ChuanTube {
     private static final ExecutorService WORKER = Executors.newFixedThreadPool(3);
-    /** Songs TuanTube handed the player as its radio's next: music, even with no playlist in common. */
+    /** Songs ChuanTube handed the player as its radio's next: music, even with no playlist in common. */
     private static final java.util.Set<String> RADIO_NEXT = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
-    static { // a song never lands in Tuantobe's (YouTube's) History, only in TuanTube's own
-        com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnHistory = TuanTube::isMusic;
+    static { // a song never lands in Tuantobe's (YouTube's) History, only in ChuanTube's own
+        com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnHistory = ChuanTube::isMusic;
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnVolume =
                 (context, video) -> isMusic(video) ? volume(context) : null; // issue #272
         // Automix analyzes the next song's opening before the blend: fetch it a minute ahead, not 20 s.
@@ -62,19 +62,19 @@ public final class TuanTube {
         };
     }
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** Square art of the songs TuanTube showed, by video id; the player's cover. */
+    /** Square art of the songs ChuanTube showed, by video id; the player's cover. */
     private static final Map<String, String> ART = new HashMap<>();
-    /** The songs TuanTube started or queued, by video id: the music player's menu (album, artist). */
+    /** The songs ChuanTube started or queued, by video id: the music player's menu (album, artist). */
     private static final Map<String, MusicApi.Item> ITEMS = new HashMap<>();
-    /** A page the music player's menu asked for, opened when TuanTube is back on screen. */
+    /** A page the music player's menu asked for, opened when ChuanTube is back on screen. */
     @Nullable
     private static String sOpenOnReturn;
     @Nullable
     private static String sPlaylistId;
-    /** Songs put in the queue from TuanTube's menu (Play next, Add to queue): they play as TuanTube's too. */
+    /** Songs put in the queue from ChuanTube's menu (Play next, Add to queue): they play as ChuanTube's too. */
     private static final java.util.Set<String> QUEUED = new java.util.HashSet<>();
     /**
-     * Every song TuanTube played this run. sVideoId alone forgot the last song the moment the next
+     * Every song ChuanTube played this run. sVideoId alone forgot the last song the moment the next
      * one started, so the last song was saved to Tuantobe's History and set aside as Tuantobe's video
      * in the mini player.
      */
@@ -90,28 +90,28 @@ public final class TuanTube {
         T run() throws Exception;
     }
 
-    private TuanTube() {
+    private ChuanTube() {
     }
 
-    /** Tuantobe to TuanTube: Tuantobe blurs and dims away, TuanTube comes in out of the blur. */
+    /** Tuantobe to ChuanTube: Tuantobe blurs and dims away, ChuanTube comes in out of the blur. */
     public static void open(Activity from) {
-        sHome = null; // a new Home each time TuanTube opens, never the last one again
+        sHome = null; // a new Home each time ChuanTube opens, never the last one again
         closeHomeHint(from); // switched once: the "tap the icon" hint has done its job
         prefetch(from); // Home loads while Tuantobe blurs away
-        pausePlaying(false); // a Tuantobe video doesn't play on into TuanTube
+        pausePlaying(false); // a Tuantobe video doesn't play on into ChuanTube
         blurAway(from, () -> {
-            from.startActivity(new Intent(from, TuanTubeActivity.class));
+            from.startActivity(new Intent(from, ChuanTubeActivity.class));
             from.overridePendingTransition(R.anim.tuantube_switch_enter, R.anim.mobile_stay);
         });
     }
 
-    /** TuanTube back to Tuantobe, the same way round: TuanTube blurs away, Tuantobe comes back into focus. */
+    /** ChuanTube back to Tuantobe, the same way round: ChuanTube blurs away, Tuantobe comes back into focus. */
     static void leave(Activity tuantube) {
         // a playing song plays on into Tuantobe, in its pill there (TuantobeSongPill, from MiniPlayerBridge.claim)
         closeTuantobeHint(tuantube); // switched back once: its hint has done its job
         blurAway(tuantube, () -> {
-            // Like issue #171's way back to Browse: the player TuanTube expanded sits between Browse and
-            // TuanTube, and a bare finish() put the song's full player on screen over Tuantobe.
+            // Like issue #171's way back to Browse: the player ChuanTube expanded sits between Browse and
+            // ChuanTube, and a bare finish() put the song's full player on screen over Tuantobe.
             tuantube.startActivity(new Intent(tuantube, com.newtube.mobile.ui.browse.MobileBrowseActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             tuantube.finish();
@@ -119,7 +119,7 @@ public final class TuanTube {
         });
     }
 
-    /** Pauses the minimized player when it plays the other side's: a TuanTube song ({@code music}) or a Tuantobe video. Its card stays, to resume. */
+    /** Pauses the minimized player when it plays the other side's: a ChuanTube song ({@code music}) or a Tuantobe video. Its card stays, to resume. */
     private static void pausePlaying(boolean music) {
         Video playing = com.newtube.mobile.ui.playback.MiniPlayerBridge.getVideo();
         androidx.media3.exoplayer.ExoPlayer player = com.newtube.mobile.ui.playback.MiniPlayerBridge.getPlayer();
@@ -149,7 +149,7 @@ public final class TuanTube {
                 then.run();
             }
         });
-        // Coming back (Tuantobe after TuanTube), the blurred screen comes into focus again.
+        // Coming back (Tuantobe after ChuanTube), the blurred screen comes into focus again.
         ((LifecycleOwner) from).getLifecycle().addObserver(new DefaultLifecycleObserver() {
             private boolean mLeft;
 
@@ -174,7 +174,7 @@ public final class TuanTube {
     /** Home younger than this shows as it is; older shows at once too, a fresh one loading behind it. */
     private static final long HOME_FRESH_MS = 10 * 60_000L;
     @Nullable
-    private static List<TuanTubeAdapter.Row> sHome;
+    private static List<ChuanTubeAdapter.Row> sHome;
     private static long sHomeAt;
     private static String sHomeAccount = "";
     private static boolean sHomeLoading;
@@ -186,12 +186,12 @@ public final class TuanTube {
                 ? String.valueOf(com.newtube.mobile.ui.signin.WebSignInState.selectedSlot(context)) : "";
     }
 
-    /** TuanTube speaks as the selected account, unless its tick was tapped off: then as no one. */
+    /** ChuanTube speaks as the selected account, unless its tick was tapped off: then as no one. */
     static boolean signedIn(Context context) {
         return com.newtube.mobile.ui.signin.WebSignInState.isSignedIn(context) && !noAccount(context);
     }
 
-    /** No account: TuanTube alone runs signed out, Tuantobe keeps its account. */
+    /** No account: ChuanTube alone runs signed out, Tuantobe keeps its account. */
     static boolean noAccount(Context context) {
         return prefs(context).getBoolean("no_account", false);
     }
@@ -201,7 +201,7 @@ public final class TuanTube {
     }
 
     /**
-     * Starts loading Home unless it's fresh or already on its way: at the tap that opens TuanTube, so it
+     * Starts loading Home unless it's fresh or already on its way: at the tap that opens ChuanTube, so it
      * loads while Tuantobe blurs away. Main thread.
      */
     public static void prefetch(Context context) {
@@ -212,14 +212,14 @@ public final class TuanTube {
         if (sHomeLoading || fresh) return;
         sHomeLoading = true;
         WORKER.execute(() -> {
-            List<TuanTubeAdapter.Row> rows = null;
+            List<ChuanTubeAdapter.Row> rows = null;
             MusicApi.HomePage[] first = {null};
             try {
-                rows = TuanTubeAdapter.rows(home(app, first), false, true);
+                rows = ChuanTubeAdapter.rows(home(app, first), false, true);
             } catch (Exception ignored) {
                 // the page shows its retry
             }
-            List<TuanTubeAdapter.Row> loaded = rows;
+            List<ChuanTubeAdapter.Row> loaded = rows;
             MAIN.post(() -> {
                 sHomeLoading = false;
                 if (loaded != null) {
@@ -238,9 +238,9 @@ public final class TuanTube {
 
     /** Home's top chips (Podcasts, Relax, Feel good...), from the last Home loaded. */
     static List<MusicApi.Item> sHomeChips = new ArrayList<>();
-    /** TuanTube's screen, handed Home's later shelves as they land (it adds them under the ones shown). */
+    /** ChuanTube's screen, handed Home's later shelves as they land (it adds them under the ones shown). */
     @Nullable
-    static java.util.function.Consumer<List<TuanTubeAdapter.Row>> sHomeMore;
+    static java.util.function.Consumer<List<ChuanTubeAdapter.Row>> sHomeMore;
     /** How many of Home's later pages load: YouTube Music's own Home runs about this long. */
     private static final int HOME_PAGES = 6;
 
@@ -249,16 +249,16 @@ public final class TuanTube {
      * rest (Trending, New releases, Mixed for you, Forgotten favorites...) page by page. They load
      * behind the first page, which shows at once, and join {@code home} unless a new Home replaced it.
      */
-    private static void more(Context app, List<TuanTubeAdapter.Row> home, @Nullable String token) {
+    private static void more(Context app, List<ChuanTubeAdapter.Row> home, @Nullable String token) {
         if (token == null) return;
         WORKER.execute(() -> {
             String next = token;
             for (int i = 0; i < HOME_PAGES && next != null && sHome == home; i++) {
-                List<TuanTubeAdapter.Row> rows;
+                List<ChuanTubeAdapter.Row> rows;
                 try {
                     MusicApi.HomePage page = MusicApi.home(app, null, next);
                     shuffle(page.shelves);
-                    rows = TuanTubeAdapter.rows(page.shelves, false, false);
+                    rows = ChuanTubeAdapter.rows(page.shelves, false, false);
                     next = page.next;
                 } catch (Exception e) {
                     return; // Home keeps what it has
@@ -285,7 +285,7 @@ public final class TuanTube {
      * copy refreshes behind it, for next time), else when the load in flight lands (null: it failed).
      * {@code force}: a retry or an account switch, never the copy.
      */
-    static void home(Activity owner, boolean force, java.util.function.Consumer<List<TuanTubeAdapter.Row>> then) {
+    static void home(Activity owner, boolean force, java.util.function.Consumer<List<ChuanTubeAdapter.Row>> then) {
         String account = account(owner);
         if (force) {
             sHome = null;
@@ -329,7 +329,7 @@ public final class TuanTube {
     }
 
     /** Home filtered by one of its top chips: its first pages, all at once (a chip's Home is short). */
-    static List<TuanTubeAdapter.Row> homeChip(Context context, String params) throws Exception {
+    static List<ChuanTubeAdapter.Row> homeChip(Context context, String params) throws Exception {
         MusicApi.HomePage page = MusicApi.home(context, params, null);
         List<MusicApi.Shelf> shelves = new ArrayList<>(page.shelves);
         for (int i = 0; i < 2 && page.next != null; i++) { // ponytail: 2 more pages up front, no paging on scroll
@@ -337,7 +337,7 @@ public final class TuanTube {
             shelves.addAll(page.shelves);
         }
         shuffle(shelves);
-        return TuanTubeAdapter.rows(shelves, false, true);
+        return ChuanTubeAdapter.rows(shelves, false, true);
     }
 
     static <T> void run(Activity owner, Task<T> task, Result<T> result) {
@@ -387,10 +387,10 @@ public final class TuanTube {
     private static void offline(Context context, Video video) {
         video.localUri = com.newtube.mobile.downloads.DownloadsBridge.instance(context).localSongUri(video.videoId);
         // Else a song whole in the cache (Library's Cached songs) plays from it: no network needed.
-        if (video.localUri == null) video.localUri = TuanTubeSongCache.cachedUri(context, video.videoId);
+        if (video.localUri == null) video.localUri = ChuanTubeSongCache.cachedUri(context, video.videoId);
     }
 
-    /** What TuanTube knows of a song (title, artist, cover), or null. */
+    /** What ChuanTube knows of a song (title, artist, cover), or null. */
     @Nullable
     static MusicApi.Item known(String videoId) {
         return ITEMS.get(videoId);
@@ -523,7 +523,7 @@ public final class TuanTube {
         video.title = item.title;
         video.author = artist(item.subtitle);
         PlaybackPresenter.instance(context).openVideo(video);
-        TuanTubeActivity.closeUnderPlayer(); // Back from the video goes to Tuantobe, not TuanTube
+        ChuanTubeActivity.closeUnderPlayer(); // Back from the video goes to Tuantobe, not ChuanTube
     }
 
     /** Remove from cache: the song's streams the player kept on disk; how many it found (0: none cached). */
@@ -556,10 +556,10 @@ public final class TuanTube {
 
     /** The Library's Downloads card and page: not a YouTube Music page, read off this phone's downloads. */
     static final String DOWNLOADS = "tuantube:downloads";
-    /** The Library's Cached songs card and page: the songs whole in the player's cache (TuanTubeSongCache). */
+    /** The Library's Cached songs card and page: the songs whole in the player's cache (ChuanTubeSongCache). */
     static final String CACHED = "tuantube:cached";
 
-    /** The song's TuanTube download (done, coming or failed), or null when it has none. */
+    /** The song's ChuanTube download (done, coming or failed), or null when it has none. */
     @androidx.annotation.Nullable
     static com.newtube.mobile.downloads.DownloadItem songDownload(Context context, String videoId) {
         for (com.newtube.mobile.downloads.DownloadItem download
@@ -590,7 +590,7 @@ public final class TuanTube {
                 ? com.newtube.mobile.downloads.DownloadOptions.formatBytes(Math.round(download.bytesPerSec)) + "/s" : null;
     }
 
-    /** The songs downloaded from TuanTube, newest first, one shelf; a song still coming says how far it is. */
+    /** The songs downloaded from ChuanTube, newest first, one shelf; a song still coming says how far it is. */
     static List<MusicApi.Shelf> downloads(Context context) {
         MusicApi.Shelf shelf = new MusicApi.Shelf();
         for (com.newtube.mobile.downloads.DownloadItem download
@@ -615,12 +615,12 @@ public final class TuanTube {
         return shelves;
     }
 
-    /** The Library's History card and page: the songs played in TuanTube, on this phone only. */
+    /** The Library's History card and page: the songs played in ChuanTube, on this phone only. */
     static final String HISTORY = "tuantube:history";
     private static final int HISTORY_MAX = 200;
 
-    /** The music player opened {@code video}: it goes to the top of TuanTube's History. */
-    /** TuanTube's screen, told when a song lands in History (its History page reloads). */
+    /** The music player opened {@code video}: it goes to the top of ChuanTube's History. */
+    /** ChuanTube's screen, told when a song lands in History (its History page reloads). */
     @Nullable
     static Runnable sHistoryChanged;
     @Nullable
@@ -632,7 +632,7 @@ public final class TuanTube {
         remember(context, video.videoId, item.title, item.artist != null ? item.artist : artist(item.subtitle), art(video));
     }
 
-    /** A song played in TuanTube (the phone's player or the car's) goes to the top of History. Main thread. */
+    /** A song played in ChuanTube (the phone's player or the car's) goes to the top of History. Main thread. */
     static void remember(Context context, String videoId, @Nullable String title, @Nullable String artist,
                          @Nullable String art) {
         if (videoId.equals(sLastRemembered)) return;
@@ -643,9 +643,9 @@ public final class TuanTube {
             WORKER.execute(() -> {
                 try {
                     MusicApi.addToHistory(app, videoId);
-                    android.util.Log.d("TuanTube", "History synced: " + videoId);
+                    android.util.Log.d("ChuanTube", "History synced: " + videoId);
                 } catch (Exception e) {
-                    android.util.Log.w("TuanTube", "History sync failed: " + e.getMessage());
+                    android.util.Log.w("ChuanTube", "History sync failed: " + e.getMessage());
                 }
             });
         }
@@ -686,7 +686,7 @@ public final class TuanTube {
         return shelves;
     }
 
-    /** The playing song as TuanTube knows it; a radio's next song only by its video's title, artist and cover. */
+    /** The playing song as ChuanTube knows it; a radio's next song only by its video's title, artist and cover. */
     static MusicApi.Item item(Video video) {
         MusicApi.Item known = ITEMS.get(video.videoId);
         if (known != null) return known;
@@ -699,7 +699,7 @@ public final class TuanTube {
         return item;
     }
 
-    /** Not a browse id: the music player's Equalizer row, TuanTube's Equalizer page on return. */
+    /** Not a browse id: the music player's Equalizer row, ChuanTube's Equalizer page on return. */
     static final String EQUALIZER = "tuantube:equalizer";
 
     /** Songs liked from the music player this run (YouTube Music's like, not Tuantobe's video like). */
@@ -758,7 +758,7 @@ public final class TuanTube {
         }
     }
 
-    /** True while {@code video} is a song TuanTube started (or its radio's next one). */
+    /** True while {@code video} is a song ChuanTube started (or its radio's next one). */
     public static boolean isMusic(@Nullable Video video) {
         if (video == null) return false;
         return SONGS.contains(video.videoId) || QUEUED.contains(video.videoId) || RADIO_NEXT.contains(video.videoId)
@@ -766,26 +766,26 @@ public final class TuanTube {
                 || (sPlaylistId != null && sPlaylistId.equals(video.playlistId));
     }
 
-    /** The player's cover: TuanTube's square art when it has it, else the video's own still. */
+    /** The player's cover: ChuanTube's square art when it has it, else the video's own still. */
     public static String art(Video video) {
         String art = ART.get(video.videoId);
         return art != null ? art : "https://i.ytimg.com/vi/" + video.videoId + "/maxresdefault.jpg";
     }
 
     @Nullable
-    private static java.lang.ref.WeakReference<TuanTubeMiniPill> sPill;
+    private static java.lang.ref.WeakReference<ChuanTubeMiniPill> sPill;
     private static final android.graphics.Rect sPillArt = new android.graphics.Rect();
     private static final android.graphics.Rect sPillText = new android.graphics.Rect();
 
     @Nullable
-    private static TuanTubeMiniPill pill() {
-        TuanTubeMiniPill pill = sPill != null ? sPill.get() : null;
-        // only when the music player minimizes into TuanTube (not into a Tuantobe screen over it)
-        return pill != null && com.newtube.mobile.ui.playback.MiniPlayerBridge.getMiniHost() instanceof TuanTubeActivity
+    private static ChuanTubeMiniPill pill() {
+        ChuanTubeMiniPill pill = sPill != null ? sPill.get() : null;
+        // only when the music player minimizes into ChuanTube (not into a Tuantobe screen over it)
+        return pill != null && com.newtube.mobile.ui.playback.MiniPlayerBridge.getMiniHost() instanceof ChuanTubeActivity
                 ? pill : null;
     }
 
-    /** Where TuanTube's pill shows its cover (screen pixels) when the player minimizes into it, else null. */
+    /** Where ChuanTube's pill shows its cover (screen pixels) when the player minimizes into it, else null. */
     @Nullable
     public static android.graphics.Rect pillArt() {
         return pill() != null && !sPillArt.isEmpty() ? sPillArt : null;
@@ -796,14 +796,14 @@ public final class TuanTube {
         return sPillText;
     }
 
-    static void setPill(@Nullable TuanTubeMiniPill pill, @Nullable android.graphics.Rect art, @Nullable android.graphics.Rect text) {
+    static void setPill(@Nullable ChuanTubeMiniPill pill, @Nullable android.graphics.Rect art, @Nullable android.graphics.Rect text) {
         sPill = pill != null ? new java.lang.ref.WeakReference<>(pill) : null;
         if (art != null) sPillArt.set(art); else sPillArt.setEmpty();
         if (text != null) sPillText.set(text); else sPillText.setEmpty();
     }
 
     /**
-     * The music player minimizing at {@code f} (0: back up or handed off, 1: landed). TuanTube's pill
+     * The music player minimizing at {@code f} (0: back up or handed off, 1: landed). ChuanTube's pill
      * comes up after the finger; {@code carried}: the player flies its own cover and name onto it,
      * so the pill's own stay hidden until it lands.
      */
@@ -813,7 +813,7 @@ public final class TuanTube {
     }
 
     public static void flyToPill(float f, @Nullable Video video, boolean playing, boolean carried) {
-        TuanTubeMiniPill pill = sPill != null ? sPill.get() : null;
+        ChuanTubeMiniPill pill = sPill != null ? sPill.get() : null;
         if (pill != null && (f <= 0f || pill() != null)) pill.fly(f, video, playing, carried);
     }
 
@@ -860,13 +860,13 @@ public final class TuanTube {
         return true;
     }
 
-    /** Songs open in TuanTube's music player. Always, since its switch went. */
+    /** Songs open in ChuanTube's music player. Always, since its switch went. */
     public static boolean musicPlayer(Context context) {
         return true;
     }
 
     /**
-     * Home's "tap the icon to switch to TuanTube" hint, and TuanTube Home's twin back to Tuantobe: each
+     * Home's "tap the icon to switch to ChuanTube" hint, and ChuanTube Home's twin back to Tuantobe: each
      * shows until its X closes it or the user first switches that way ({@link #open} / {@link #leave}).
      */
     public static boolean homeHint(Context context) {
@@ -936,7 +936,7 @@ public final class TuanTube {
     }
 
     /**
-     * The glowing "TuanTube →" / "Tuantobe →" link at the foot of either side's settings: centred bold
+     * The glowing "ChuanTube →" / "Tuantobe →" link at the foot of either side's settings: centred bold
      * text with a soft halo.
      */
     public static android.widget.TextView switchLink(Context context, CharSequence text,
@@ -962,7 +962,7 @@ public final class TuanTube {
         return link;
     }
 
-    /** "TuanTube" beside the heart on Home's brand pill; off, the heart alone. */
+    /** "ChuanTube" beside the heart on Home's brand pill; off, the heart alone. */
     static boolean brandName(Context context) {
         return prefs(context).getBoolean("brand_name", true);
     }
@@ -971,7 +971,7 @@ public final class TuanTube {
         prefs(context).edit().putBoolean("brand_name", on).apply();
     }
 
-    /** The name beside the heart, up to 10 characters (Customization); unset, "TuanTube". */
+    /** The name beside the heart, up to 10 characters (Customization); unset, "ChuanTube". */
     static String brandLabel(Context context) {
         return com.newtube.mobile.ui.common.BrandLabel.or(prefs(context).getString("brand_label", null),
                 context.getString(R.string.tuantube_name));

@@ -27,7 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorMan
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.newtube.mobile.ui.common.UsageStats;
-import com.newtube.mobile.ui.tuantube.TuanTube;
+import com.newtube.mobile.ui.tuantube.ChuanTube;
 
 import android.os.Handler;
 import android.os.Looper;
@@ -999,7 +999,7 @@ public class Media3PlayerController implements Player.Listener {
         }
         if (!play) mPauseBy = pauseCaller();
         // TUANTUBE(smooth switch): with smooth song changes on, a pause eases out and a play eases in.
-        boolean smooth = !mExternalFade && !mFadingOut && TuanTube.isMusic(getVideo()) && TuanTube.smoothSwitch(mContext);
+        boolean smooth = !mExternalFade && !mFadingOut && ChuanTube.isMusic(getVideo()) && ChuanTube.smoothSwitch(mContext);
         if (play && mFadingPause) {
             mFadingPause = false; // changed its mind mid-fade: rise again from where it is
             ramp(true, PLAY_IN_MS, null);
@@ -1073,7 +1073,7 @@ public class Media3PlayerController implements Player.Listener {
         disarmRepoint();
         mPendingOpen = null;
 
-        boolean smooth = !mExternalFade && TuanTube.isMusic(getVideo()) && TuanTube.smoothSwitch(mContext);
+        boolean smooth = !mExternalFade && ChuanTube.isMusic(getVideo()) && ChuanTube.smoothSwitch(mContext);
         if (mFadingOut) {
             return; // already easing out; it stops the player when done
         }
@@ -1103,7 +1103,7 @@ public class Media3PlayerController implements Player.Listener {
                 mPlayer.clearMediaItems();
             }
             armFadeIn(SWITCH_IN_MS);
-            TuanTube.smoothSwitchHint(mContext);
+            ChuanTube.smoothSwitchHint(mContext);
             Runnable open = mPendingOpen;
             mPendingOpen = null;
             if (open != null) open.run();
@@ -1225,7 +1225,7 @@ public class Media3PlayerController implements Player.Listener {
         mPendingOpen = null;
         if (mPlayer != null) {
             if (mPlayer.isPlaying()) {
-                UsageStats.playing(false, TuanTube.isMusic(getVideo())); // TUANTOBE(stats): listener is removed before stop
+                UsageStats.playing(false, ChuanTube.isMusic(getVideo())); // TUANTOBE(stats): listener is removed before stop
             }
             mPlayer.removeListener(this);
             mPlayer.removeAnalyticsListener(mOpenPhaseLog);
@@ -1370,7 +1370,7 @@ public class Media3PlayerController implements Player.Listener {
      * playback (see {@link Media3TrackAdapter#setVideoTrackDisabled}). Routed through the adapter
      * so the track selector has a single owner for its parameters.
      */
-    /** TUANTUBE: TuanTube's Streaming quality on a song; a Tuantobe video plays with no cap. */
+    /** TUANTUBE: ChuanTube's Streaming quality on a song; a Tuantobe video plays with no cap. */
     public void setMaxAudioBitrate(int bitsPerSecond) {
         if (mTrackAdapter != null) {
             mTrackAdapter.setMaxAudioBitrate(bitsPerSecond);
@@ -1514,7 +1514,7 @@ public class Media3PlayerController implements Player.Listener {
 
     /**
      * {@code remember} false: no speed-changed event, so the speed memory (global, per channel, per
-     * video) keeps the video speed while a TuanTube song plays at its own (issue #265).
+     * video) keeps the video speed while a ChuanTube song plays at its own (issue #265).
      */
     public void setSpeed(float speed, boolean remember) {
         if (mPlayer != null && speed > 0) {
@@ -1642,7 +1642,7 @@ public class Media3PlayerController implements Player.Listener {
         Float db = null;
         float gain = 1f;
         if (loudness != null && PlayerTweaksData.instance(mContext).isPlayerAutoVolumeEnabled()
-                && (!TuanTube.isMusic(video) || TuanTube.loudness(mContext))) {
+                && (!ChuanTube.isMusic(video) || ChuanTube.loudness(mContext))) {
             db = loudness.dbFor(audio.id, audio.label, audio.language);
             gain = AudioLoudness.gain(db);
         }
@@ -1676,7 +1676,7 @@ public class Media3PlayerController implements Player.Listener {
             mOnSourceChanged = false;
 
             mEventListener.onVideoLoaded(getVideo());
-            UsageStats.videoOpened(TuanTube.isMusic(getVideo())); // TUANTOBE(stats)
+            UsageStats.videoOpened(ChuanTube.isMusic(getVideo())); // TUANTOBE(stats)
 
             if (mOnVideoLoaded != null) {
                 mOnVideoLoaded.run();
@@ -1714,7 +1714,7 @@ public class Media3PlayerController implements Player.Listener {
             mFadeInArmed = false;
             ramp(true, mFadeInMs, null);
         }
-        UsageStats.playing(isPlaying, TuanTube.isMusic(getVideo())); // TUANTOBE(stats): watch or listen time
+        UsageStats.playing(isPlaying, ChuanTube.isMusic(getVideo())); // TUANTOBE(stats): watch or listen time
     }
 
     @Override

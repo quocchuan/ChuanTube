@@ -156,10 +156,10 @@ public class MobileMainApplication extends MainApplication {
         if (isPhoenixProcess()) {
             return;
         }
-        // TUANTUBE(play mode): songs play by TuanTube's own mode; Tuantobe's Autoplay is for videos.
+        // TUANTUBE(play mode): songs play by ChuanTube's own mode; Tuantobe's Autoplay is for videos.
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.setOwnMode(video ->
-                com.newtube.mobile.ui.tuantube.TuanTube.isMusic(video)
-                        ? com.newtube.mobile.ui.tuantube.TuanTube.playMode(this) : -1);
+                com.newtube.mobile.ui.tuantube.ChuanTube.isMusic(video)
+                        ? com.newtube.mobile.ui.tuantube.ChuanTube.playMode(this) : -1);
         // TUANTOBE(glass): the text dialogs (Create playlist, Rename...) as the app's frosted, rounded card.
         com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog.sStyle =
                 new com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog.Style() {

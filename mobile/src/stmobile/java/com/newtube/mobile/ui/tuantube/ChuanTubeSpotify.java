@@ -39,14 +39,14 @@ import okhttp3.Response;
  * unchanged with the session's cookies, and the page gets an empty answer, so it never turns into a
  * player on the account. Nothing is injected into the page; other sites it reaches get nothing.
  */
-public final class TuanTubeSpotify {
+public final class ChuanTubeSpotify {
     private static final String PLAYER = "https://open.spotify.com/";
     private static final String SIGN_IN = "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F";
     private static final String QUERY = "https://api-partner.spotify.com/pathfinder/v2/query";
     // The web player's persisted query codes, built in (as of 2026-11). Spotify retires a code when it
     // changes the query; then the new one goes in spotify/codes.json in Tuantobe's repo, which every
     // phone reads at most every six hours ({@link #code}), so no app update is needed.
-    private static final String CODES = "https://raw.githubusercontent.com/atuannguyen189-it/Tuantube89/main/spotify/codes.json";
+    private static final String CODES = "https://raw.githubusercontent.com/quocchuan/ChuanTube/main/spotify/codes.json";
     private static final long CODES_EVERY_MS = 6 * 60 * 60_000L;
     private static final String SEARCH = "db61238974d27839a136c9dc02bfdbe3fab7635f21cf85976ebff9a1ee281345";
     private static final String CANVAS = "575138ab27cd5c1b3e54da54d0a7cc8d85485402de26340c2145f0f6bb5e7a9f";
@@ -65,7 +65,7 @@ public final class TuanTubeSpotify {
     /** A token that would not come is not asked for again for ten minutes. */
     private static long sNoTokenBefore;
 
-    private TuanTubeSpotify() {
+    private ChuanTubeSpotify() {
     }
 
     /** The web page's session cookie is there: the sign-in finished. */
@@ -113,7 +113,7 @@ public final class TuanTubeSpotify {
 
     /** Spotify's cookies and pages' storage go (each by name: the store has no per-site clear). */
     public static void signOut() {
-        synchronized (TuanTubeSpotify.class) {
+        synchronized (ChuanTubeSpotify.class) {
             sToken = null;
         }
         CookieManager cm = CookieManager.getInstance();
@@ -166,19 +166,19 @@ public final class TuanTubeSpotify {
         JSONObject v2 = search.optJSONObject("searchV2");
         JSONObject tracks = v2 != null ? v2.optJSONObject("tracksV2") : null;
         JSONArray items = tracks != null ? tracks.optJSONArray("items") : null;
-        String wantTitle = TuanTubeCanvas.normal(title), wantArtist = TuanTubeCanvas.normal(artist);
+        String wantTitle = ChuanTubeCanvas.normal(title), wantArtist = ChuanTubeCanvas.normal(artist);
         for (int i = 0; items != null && i < items.length(); i++) {
             JSONObject item = items.optJSONObject(i) != null ? items.optJSONObject(i).optJSONObject("item") : null;
             JSONObject data = item != null ? item.optJSONObject("data") : null;
             if (data == null || !data.optString("uri").startsWith("spotify:track:")) continue;
-            if (!TuanTubeCanvas.sameTitle(wantTitle, TuanTubeCanvas.normal(data.optString("name")))) continue;
+            if (!ChuanTubeCanvas.sameTitle(wantTitle, ChuanTubeCanvas.normal(data.optString("name")))) continue;
             JSONObject artists = data.optJSONObject("artists");
             JSONArray list = artists != null ? artists.optJSONArray("items") : null;
             boolean artistOk = false;
             for (int a = 0; list != null && a < list.length(); a++) {
                 JSONObject profile = list.optJSONObject(a) != null ? list.optJSONObject(a).optJSONObject("profile") : null;
-                String name = TuanTubeCanvas.normal(profile != null ? profile.optString("name") : null);
-                artistOk |= !name.isEmpty() && (TuanTubeCanvas.words(wantArtist, name) || TuanTubeCanvas.words(name, wantArtist));
+                String name = ChuanTubeCanvas.normal(profile != null ? profile.optString("name") : null);
+                artistOk |= !name.isEmpty() && (ChuanTubeCanvas.words(wantArtist, name) || ChuanTubeCanvas.words(name, wantArtist));
             }
             if (!artistOk) continue;
             JSONObject length = data.optJSONObject("duration") != null ? data.optJSONObject("duration") : data.optJSONObject("trackDuration");
@@ -298,7 +298,7 @@ public final class TuanTubeSpotify {
 
     /** The query's code: the one from the repo's codes.json when it gave one, else the built-in one. */
     private static String code(Context context, String operation, String builtIn) {
-        android.content.SharedPreferences prefs = TuanTube.prefs(context);
+        android.content.SharedPreferences prefs = ChuanTube.prefs(context);
         long now = System.currentTimeMillis();
         long at = prefs.getLong("spotify_codes_at", 0);
         if (now - at > CODES_EVERY_MS || at > now) {
@@ -336,7 +336,7 @@ public final class TuanTubeSpotify {
                 .header("Accept", "application/json").build();
         try (Response response = CLIENT.newCall(request).execute()) {
             if (response.code() == 401) {
-                synchronized (TuanTubeSpotify.class) {
+                synchronized (ChuanTubeSpotify.class) {
                     sToken = null; // ran out early: the next song asks for a new one
                 }
             }

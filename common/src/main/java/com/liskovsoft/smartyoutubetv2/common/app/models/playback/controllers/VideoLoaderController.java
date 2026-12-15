@@ -1210,7 +1210,7 @@ public class VideoLoaderController extends BasePlayerController {
                 }
                 PlaybackView player = getPlayer();
                 if (player != null && formatInfo != null && wouldOpenPlainDash(formatInfo)) {
-                    // TUANTUBE: a TuanTube song (sOwnHistory) also loads the next song's opening, so it starts at once.
+                    // TUANTUBE: a ChuanTube song (sOwnHistory) also loads the next song's opening, so it starts at once.
                     player.prebuildNextSource(formatInfo, shortsSwipe || (VideoStateController.sOwnHistory != null
                             && VideoStateController.sOwnHistory.test(currentVideo)));
                 }

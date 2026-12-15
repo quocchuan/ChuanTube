@@ -46,7 +46,7 @@ public final class KaraokePack {
 
     private static final String TAG = "KaraokePack";
     private static final String VERSION = "1";
-    private static final String RELEASE = "https://github.com/atuannguyen189-it/Tuantube89/releases/download/karaoke-1/karaoke-";
+    private static final String RELEASE = "https://github.com/quocchuan/ChuanTube/releases/download/karaoke-1/karaoke-";
     private static final String DEX = "classes.dex";
     private static final String RUNTIME = "runtime";
     private static final String MODEL = "model";
@@ -306,13 +306,13 @@ public final class KaraokePack {
     /** Session changes share a lock with deletion, independent of archive transfers. */
     static synchronized boolean enable(Context context) {
         if (!load(context)) return false;
-        TuanTubeKaraoke.setOn(true);
+        ChuanTubeKaraoke.setOn(true);
         return true;
     }
 
     private static boolean load(Context context) {
         if (state(context) != State.READY) return false;
-        if (TuanTubeKaraoke.isLoaded()) return true;
+        if (ChuanTubeKaraoke.isLoaded()) return true;
         File runtime = directory(context, RUNTIME);
         try {
             // Android binds native libraries to their loader. Reuse it after a delete and re-download.
@@ -321,7 +321,7 @@ public final class KaraokePack {
                         runtime.getAbsolutePath(), KaraokePack.class.getClassLoader());
             }
             OrtSession session = new OrtSession(loader, new File(directory(context, MODEL), MDX));
-            TuanTubeKaraoke.modelLoaded(session::run, () -> WORKER.execute(() -> close(session)));
+            ChuanTubeKaraoke.modelLoaded(session::run, () -> WORKER.execute(() -> close(session)));
             return true;
         } catch (Exception | LinkageError e) {
             Log.e(TAG, "Could not load Karaoke", e);
@@ -334,7 +334,7 @@ public final class KaraokePack {
         File model = directory(context, MODEL);
         File runtime = directory(context, RUNTIME);
         if (!cleanUp(new File(model, "ok"))) return false;
-        TuanTubeKaraoke.removeModel();
+        ChuanTubeKaraoke.removeModel();
         boolean removed = cleanUp(model.getParentFile());
         removed = cleanUp(new File(runtime, "ok")) && cleanUp(runtime.getParentFile()) && removed;
         notifyListeners();

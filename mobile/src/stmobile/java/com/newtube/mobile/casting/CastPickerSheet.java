@@ -28,7 +28,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.newtube.mobile.car.CarMediaService;
 import com.newtube.mobile.ui.common.Haptics;
-import com.newtube.mobile.ui.tuantube.TuanTube;
+import com.newtube.mobile.ui.tuantube.ChuanTube;
 import com.newtube.mobile.ui.playback.MiniPlayerBridge;
 import com.newtube.mobile.ui.playback.MobilePlaybackActivity;
 import com.newtube.mobile.casting.castv2.CastV2Discovery;
@@ -243,7 +243,7 @@ public class CastPickerSheet {
 
     /**
      * TUANTOBE(issue #253): a connected car (Android Auto, or the car's own screen) is offered for a
-     * TuanTube song, and only a tap sends it there: the song from where it is, then its Up next.
+     * ChuanTube song, and only a tap sends it there: the song from where it is, then its Up next.
      */
     private boolean addCarRow() {
         Video video;
@@ -255,7 +255,7 @@ public class CastPickerSheet {
             video = MiniPlayerBridge.getVideo();
             player = MiniPlayerBridge.getPlayer();
         }
-        if (!CarMediaService.carConnected() || player == null || !TuanTube.isMusic(video)) {
+        if (!CarMediaService.carConnected() || player == null || !ChuanTube.isMusic(video)) {
             return false;
         }
         View row = inflateRow(mTargetsContainer, mActivity.getString(R.string.mobile_cast_car),

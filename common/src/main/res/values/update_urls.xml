@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- TuanTube: the release workflow attaches tuantube.json to every vX.Y.Z tag of Tuantube89. -->
+    <!-- ChuanTube: the release workflow attaches chuantube.json to every vX.Y.Z tag of Tuantube89. -->
     <string-array name="update_urls">
-        <item>https://github.com/atuannguyen189-it/Tuantube89/releases/latest/download/tuantube.json</item>
+        <item>https://github.com/quocchuan/ChuanTube/releases/latest/download/chuantube.json</item>
     </string-array>
 </resources>

@@ -14,7 +14,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import java.util.function.Consumer;
 
 /**
- * TUANTOBE(app label): the name in the top-left brand pill, Tuantobe's or TuanTube's, picked by the
+ * TUANTOBE(app label): the name in the top-left brand pill, Tuantobe's or ChuanTube's, picked by the
  * user (Customization). Up to {@link #MAX} characters; saved empty, the app's own name comes back.
  */
 public final class BrandLabel {

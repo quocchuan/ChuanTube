@@ -725,7 +725,7 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     /**
-     * TUANTUBE: (playing, the usual next) -> the next. After a song TuanTube plays it is the next song
+     * TUANTUBE: (playing, the usual next) -> the next. After a song ChuanTube plays it is the next song
      * of its YouTube Music radio (songs, not YouTube's video suggestions), and whatever is picked
      * stays a song; a Tuantobe video gets the usual next back unchanged.
      */
@@ -755,7 +755,7 @@ public class SuggestionsController extends BasePlayerController {
             result = Video.from(getVideo().nextMediaItem);
         }
 
-        // TUANTUBE: after a TuanTube song, TuanTube picks (its radio's next) and keeps the pick a song.
+        // TUANTUBE: after a ChuanTube song, ChuanTube picks (its radio's next) and keeps the pick a song.
         if (sMusicNext != null) {
             result = sMusicNext.apply(getVideo(), result);
         }
@@ -792,7 +792,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         // TUANTUBE: Previous from a song stays a song - the shared queue's Tuantobe video before it
-        // opened Tuantobe's player over TuanTube.
+        // opened Tuantobe's player over ChuanTube.
         java.util.function.Predicate<Video> music = VideoStateController.sOwnHistory;
         if (result != null && music != null && music.test(getVideo()) && !music.test(result)) {
             return null;

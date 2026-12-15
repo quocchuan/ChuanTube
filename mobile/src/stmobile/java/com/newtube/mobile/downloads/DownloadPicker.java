@@ -58,7 +58,7 @@ public final class DownloadPicker {
     /** TUANTUBE: a song's Low download (sound only, the smallest AAC); {@link AutoDownload#AUDIO} is its High. */
     public static final int AUDIO_LOW = -2;
 
-    /** TUANTUBE: a song's Download, at TuanTube's own download quality instead of Settings > Downloads'. */
+    /** TUANTUBE: a song's Download, at ChuanTube's own download quality instead of Settings > Downloads'. */
     public static void show(Context context, Video video, int quality) {
         show(context, video, quality, true);
     }
@@ -316,7 +316,7 @@ public final class DownloadPicker {
     private static void start(Context context, Video video, String title, String author, String thumb,
                               DownloadOption option, boolean alreadyHere, long clipStartMs, long clipEndMs,
                               long bytes, boolean song) {
-        if (song) { // TUANTUBE: a song only says where it will be; TuanTube's Library has its Downloads
+        if (song) { // TUANTUBE: a song only says where it will be; ChuanTube's Library has its Downloads
             if (alreadyHere) {
                 MobileSnackbar.show(context, R.string.tuantube_download_already_here);
                 return;

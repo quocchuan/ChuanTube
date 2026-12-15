@@ -17,11 +17,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 
 /**
- * A cover's foreground: while its song is the one TuanTube plays, a dim veil and a glass pill with
+ * A cover's foreground: while its song is the one ChuanTube plays, a dim veil and a glass pill with
  * four bouncing bars (still while paused). It asks the player itself, so a list never has to be
  * rebound when the song changes; for any other song it draws nothing and looks again in a second.
  */
-final class TuanTubePlaying extends Drawable {
+final class ChuanTubePlaying extends Drawable {
     private static final float[] SPEED = {7.1f, 9.3f, 6.2f, 8.4f};
     private static final float[] PHASE = {0f, 1.7f, 0.9f, 2.6f};
 
@@ -34,7 +34,7 @@ final class TuanTubePlaying extends Drawable {
     private final RectF mRect = new RectF();
     private final Runnable mTick = this::invalidateSelf;
 
-    private TuanTubePlaying(Context context, String videoId) {
+    private ChuanTubePlaying(Context context, String videoId) {
         mContext = context.getApplicationContext();
         mVideoId = videoId;
         mVeil.setColor(0x59000000);
@@ -47,7 +47,7 @@ final class TuanTubePlaying extends Drawable {
     /** The playing mark for a song's cover; null (no foreground) for an album, artist or playlist. */
     @Nullable
     static Drawable on(Context context, @Nullable String videoId) {
-        return videoId == null ? null : new TuanTubePlaying(context, videoId);
+        return videoId == null ? null : new ChuanTubePlaying(context, videoId);
     }
 
     @Override
@@ -55,7 +55,7 @@ final class TuanTubePlaying extends Drawable {
         PlaybackPresenter player = PlaybackPresenter.instance(mContext);
         Video video = player.getVideo();
         // The last song stays the player's video after it closes: no player, no mark (the cover kept it).
-        boolean current = video != null && player.getView() != null && mVideoId.equals(video.videoId) && TuanTube.isMusic(video);
+        boolean current = video != null && player.getView() != null && mVideoId.equals(video.videoId) && ChuanTube.isMusic(video);
         boolean playing = current && player.isPlaying();
         unscheduleSelf(mTick);
         scheduleSelf(mTick, SystemClock.uptimeMillis() + (playing ? 33 : current ? 300 : 1000));

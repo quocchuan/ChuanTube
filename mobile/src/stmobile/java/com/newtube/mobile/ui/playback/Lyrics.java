@@ -60,7 +60,7 @@ import okhttp3.ResponseBody;
  */
 final class Lyrics {
     private static final String LRCLIB = "https://lrclib.net/api/search?track_name=";
-    static final String AGENT = "Tuantobe (https://github.com/atuannguyen189-it/Tuantube89)";
+    static final String AGENT = "ChuanTube (https://github.com/quocchuan/ChuanTube)";
     /** How far a recording's length may be from the video's for its timing to be this video's. */
     static final int SAME_LENGTH_S = 3;
     /** Fewer lines than this is a vandalised or stub entry ("probe"), not lyrics. */

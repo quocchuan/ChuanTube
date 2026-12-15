@@ -33,8 +33,8 @@ import java.util.function.Consumer;
  * beat in it: the tempo from the curve's autocorrelation, the phase from where the beats land, both
  * refined by a fit through the beats' peaks. Too weak a beat (speech, ambient, rubato) gives no grid.
  */
-final class TuanTubeBeats {
-    private static final String TAG = "TuanTubeBeats";
+final class ChuanTubeBeats {
+    private static final String TAG = "ChuanTubeBeats";
     static final int HOP_MS = 10;
     private static final double MIN_BPM = 70;
     private static final double MAX_BPM = 180;
@@ -42,7 +42,7 @@ final class TuanTubeBeats {
     // ponytail: one fixed threshold; tune per genre from the "grid" log lines if it lets bad grids through.
     static final double MIN_STRENGTH = 1.8;
 
-    private TuanTubeBeats() {
+    private ChuanTubeBeats() {
     }
 
     /**

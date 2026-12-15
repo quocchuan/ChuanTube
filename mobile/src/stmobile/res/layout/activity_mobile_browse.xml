@@ -819,8 +819,8 @@
 
     </com.newtube.mobile.ui.common.GlassView>
 
-    <!-- TUANTUBE: "Tap here to switch to TuanTube" under the brand pill on Home, each time until its X
-         closes it (MobileBrowseActivity.showTuanTubeHint). Placed in code. -->
+    <!-- TUANTUBE: "Tap here to switch to ChuanTube" under the brand pill on Home, each time until its X
+         closes it (MobileBrowseActivity.showChuanTubeHint). Placed in code. -->
     <com.newtube.mobile.ui.common.GlassView
         android:id="@+id/mobile_tuantube_hint"
         android:layout_width="wrap_content"

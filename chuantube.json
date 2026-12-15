@@ -1,0 +1,79 @@
+{
+  "package": {
+    "downloadUrlList_arm64-v8a": [
+      "https://github.com/quocchuan/ChuanTube/releases/download/v3.6.4/ChuanTube_3.6.4_arm64-v8a_pkg-com.chuantube.app.apk"
+    ],
+    "downloadSize_arm64-v8a": 33428321,
+    "downloadUrlList_armeabi-v7a": [
+      "https://github.com/quocchuan/ChuanTube/releases/download/v3.6.4/ChuanTube_3.6.4_armeabi-v7a_pkg-com.chuantube.app.apk"
+    ],
+    "downloadSize_armeabi-v7a": 31974251,
+    "downloadUrlList_x86": [
+      "https://github.com/quocchuan/ChuanTube/releases/download/v3.6.4/ChuanTube_3.6.4_x86_pkg-com.chuantube.app.apk"
+    ],
+    "downloadSize_x86": 34534211,
+    "downloadUrlList": [
+      "https://github.com/quocchuan/ChuanTube/releases/download/v3.6.4/ChuanTube_3.6.4_universal_pkg-com.chuantube.app.apk"
+    ],
+    "downloadSize": 43615468
+  },
+  "3.6.4": {
+    "versionCode": 30604,
+    "changelog": [
+      "Thay đổi giao diện.",
+      "Kết nối với Android Auto.",
+      "Cập nhật tài khoản người sáng lập, liên hệ Quốc Chuẩn 0983650979.",
+      "Like my work? Support ChuanTube for longer and faster updates: sudo brew coffee in About. Never forced, always appreciated ❤️"
+    ],
+    "changelog_vi": [
+      "Thay đổi giao diện.",
+      "Kết nối với Android Auto.",
+      "Cập nhật tài khoản người sáng lập, liên hệ Quốc Chuẩn 0983650979."
+    ],
+    "changelog_ro": [
+      "Thay đổi giao diện.",
+      "Apăsați Android Auto.",
+      "Cập nhật tài khoản người sáng lập, liên hệ Quốc Chuẩn 0983650979."
+    ],
+    "changelog_tr": [
+      "Teşekkürler.",
+      "Android Auto'yu kullanma.",
+      "Bu numarayı arayın, Hust 0983650979'yi arayın."
+    ],
+    "changelog_zh-TW": [
+      "Thay đổi giao diện。",
+      "現在已經是 Android Auto 了。",
+      "Cập nhật tài khoản người sáng lập，聯絡 Quốc Chuẩn 0983650979。"
+    ],
+    "changelog_ar": [
+      "تاي đổi giao diện.",
+      "أحدث إصدار من Android Auto.",
+      "لمزيد من المعلومات، يمكنك الاتصال بـ Quốc Chuẩn 0983650979."
+    ],
+    "changelog_pt": [
+      "Thay đổi giao diện.",
+      "Conecte-se ao Android Auto.",
+      "Cập nhật tài khoản người sáng lập, liên hệ Quốc Chuẩn 0983650979."
+    ],
+    "changelog_ru": [
+      "Тэй đổi giao diện.",
+      "Не пользуйтесь Android Auto.",
+      "Позвоните нам, позвоните Туан Хусту: 0983650979."
+    ],
+    "changelog_es": [
+      "Thay đổi giao diện.",
+      "Utilice Android Auto.",
+      "Para obtener más información, llame a Quốc Chuẩn 0983650979."
+    ],
+    "changelog_zh": [
+      "Thay đổi giao diện。",
+      "现在已经是 Android Auto 了。",
+      "Cập nhật tài khoản người sáng lập，联系 Quốc Chuẩn 0983650979。"
+    ],
+    "changelog_pl": [
+      "Thay đổi giao diện.",
+      "Brakuje Ci Android Auto.",
+      "Cập nhật tài khoản người sáng lập, liên hệ Quốc Chuẩn 0983650979."
+    ]
+  }
+}

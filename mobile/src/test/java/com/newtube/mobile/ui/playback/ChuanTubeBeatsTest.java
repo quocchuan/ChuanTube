@@ -8,7 +8,7 @@ import org.junit.Test;
 import java.util.Random;
 
 /** TUANTUBE(automix): a beat grid from sound, as the probe hands it over (48 kHz mono, onsets, analysis). */
-public class TuanTubeBeatsTest {
+public class ChuanTubeBeatsTest {
     private static final int RATE = 48_000;
 
     @Test
@@ -16,7 +16,7 @@ public class TuanTubeBeatsTest {
         for (double bpm : new double[] {92, 124, 128, 140, 174}) {
             double period = 60_000 / bpm;
             double firstBeatMs = 317; // a bar's first beat (its kick is the loudest)
-            TuanTubeBeats.Grid grid = gridOf(drums(bpm, firstBeatMs, 0, 30_000, 30), 5_000);
+            ChuanTubeBeats.Grid grid = gridOf(drums(bpm, firstBeatMs, 0, 30_000, 30), 5_000);
             System.out.println(bpm + " -> " + grid);
             assertTrue(bpm + " bpm", grid != null && grid.strong());
             boolean half = grid.bpm() < bpm * 0.75; // half tempo (fast songs): mixes the same
@@ -35,7 +35,7 @@ public class TuanTubeBeatsTest {
     @Test
     public void mixesInPastASilentIntroAndOutBeforeTheMusicStops() {
         double bpm = 120; // a bar is 2 s
-        TuanTubeBeats.Grid grid = gridOf(drums(bpm, 0, 6_000, 24_000, 32), 0);
+        ChuanTubeBeats.Grid grid = gridOf(drums(bpm, 0, 6_000, 24_000, 32), 0);
         System.out.println("intro/outro -> " + grid + " in=" + grid.mixInMs() + " end=" + grid.musicEndMs());
         assertTrue(grid.strong());
         assertEquals(6_000, grid.mixInMs(), 40);
@@ -47,16 +47,16 @@ public class TuanTubeBeatsTest {
         Random random = new Random(7);
         float[] noise = new float[RATE * 30];
         for (int i = 0; i < noise.length; i++) noise[i] = (float) (random.nextGaussian() * 0.1);
-        TuanTubeBeats.Grid grid = gridOf(noise, 0);
+        ChuanTubeBeats.Grid grid = gridOf(noise, 0);
         System.out.println("noise -> " + grid);
         assertTrue(grid == null || !grid.strong());
     }
 
-    private static TuanTubeBeats.Grid gridOf(float[] samples, double startMs) {
-        TuanTubeBeats.Onsets onsets = new TuanTubeBeats.Onsets(RATE);
+    private static ChuanTubeBeats.Grid gridOf(float[] samples, double startMs) {
+        ChuanTubeBeats.Onsets onsets = new ChuanTubeBeats.Onsets(RATE);
         onsets.firstMs = startMs;
         for (float s : samples) onsets.add(s);
-        return TuanTubeBeats.analyze(onsets);
+        return ChuanTubeBeats.analyze(onsets);
     }
 
     /**

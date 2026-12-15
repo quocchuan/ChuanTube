@@ -15,7 +15,7 @@ import java.util.Set;
 /**
  * TUANTOBE(android auto, issue #253): a YouTube Music page as rows for the car's lists. A song is a
  * row to play; an album, playlist, artist or mood is a row that opens its own page. Read only:
- * TuanTube's screens never call it.
+ * ChuanTube's screens never call it.
  */
 public final class CarMusic {
     public static final String HOME = "FEmusic_home";
@@ -25,7 +25,7 @@ public final class CarMusic {
     /** YouTube Music's own mixes for the account (empty when signed out). */
     public static final String MIXED_FOR_YOU = "FEmusic_mixed_for_you";
     /** The songs whole in the player's cache: they play with no network. */
-    public static final String CACHED = TuanTube.CACHED;
+    public static final String CACHED = ChuanTube.CACHED;
 
     public static final class Row {
         @NonNull public final String title;
@@ -68,20 +68,20 @@ public final class CarMusic {
     @NonNull
     public static List<Row> page(@NonNull Context context, @NonNull String browseId, @Nullable String params)
             throws Exception {
-        if (TuanTubeLibrary.isPlaylist(browseId)) {
-            return rows(TuanTubeLibrary.songs(context, browseId)); // a playlist made on the phone
+        if (ChuanTubeLibrary.isPlaylist(browseId)) {
+            return rows(ChuanTubeLibrary.songs(context, browseId)); // a playlist made on the phone
         }
         if (CACHED.equals(browseId)) {
-            return rows(TuanTubeSongCache.songs(context));
+            return rows(ChuanTubeSongCache.songs(context));
         }
         return rows(MusicApi.browse(context, browseId, params));
     }
 
-    /** TuanTube's library on this phone, no account needed: its playlists, and albums and playlists saved. */
+    /** ChuanTube's library on this phone, no account needed: its playlists, and albums and playlists saved. */
     @NonNull
     public static List<Row> phoneLibrary(@NonNull Context context) {
-        MusicApi.Shelf shelf = TuanTubeLibrary.shelf(context);
-        shelf.items.removeIf(item -> TuanTubeLibrary.NEW.equals(item.browseId));
+        MusicApi.Shelf shelf = ChuanTubeLibrary.shelf(context);
+        shelf.items.removeIf(item -> ChuanTubeLibrary.NEW.equals(item.browseId));
         List<MusicApi.Shelf> shelves = new ArrayList<>();
         shelves.add(shelf);
         return rows(shelves);
@@ -90,7 +90,7 @@ public final class CarMusic {
     /** Where a song whole in the player's cache plays from with no network, or null. */
     @Nullable
     public static String cachedUri(@NonNull Context context, @NonNull String videoId) {
-        return TuanTubeSongCache.cachedUri(context, videoId);
+        return ChuanTubeSongCache.cachedUri(context, videoId);
     }
 
     /** YouTube Music's songs for a spoken or typed query, best match first. Blocking. */
@@ -122,7 +122,7 @@ public final class CarMusic {
         }
         String playlist = phoneLiked(context, false);
         if (playlist != null) {
-            for (MusicApi.Shelf shelf : TuanTubeLibrary.songs(context, playlist)) {
+            for (MusicApi.Shelf shelf : ChuanTubeLibrary.songs(context, playlist)) {
                 for (MusicApi.Item item : shelf.items) {
                     if (videoId.equals(item.videoId)) {
                         return true;
@@ -156,9 +156,9 @@ public final class CarMusic {
             song.art = art;
             List<MusicApi.Item> one = new ArrayList<>();
             one.add(song);
-            TuanTubeLibrary.add(context, playlist, one);
+            ChuanTubeLibrary.add(context, playlist, one);
         } else {
-            TuanTubeLibrary.remove(context, playlist, videoId);
+            ChuanTubeLibrary.remove(context, playlist, videoId);
         }
     }
 
@@ -171,19 +171,19 @@ public final class CarMusic {
     /** The phone playlist the car's likes go in, made if {@code make} (again, if it was deleted). */
     @Nullable
     private static synchronized String phoneLiked(Context context, boolean make) {
-        String id = TuanTube.prefs(context).getString("car_liked", null);
-        if (id != null && TuanTubeLibrary.exists(context, id)) {
+        String id = ChuanTube.prefs(context).getString("car_liked", null);
+        if (id != null && ChuanTubeLibrary.exists(context, id)) {
             return id;
         }
         if (!make) {
             return null;
         }
-        id = TuanTubeLibrary.create(context, context.getString(R.string.tuantube_liked));
-        TuanTube.prefs(context).edit().putString("car_liked", id).apply();
+        id = ChuanTubeLibrary.create(context, context.getString(R.string.tuantube_liked));
+        ChuanTube.prefs(context).edit().putString("car_liked", id).apply();
         return id;
     }
 
-    /** What TuanTube was playing on the phone when it was sent to the car. */
+    /** What ChuanTube was playing on the phone when it was sent to the car. */
     public static final class Phone {
         /** The song, then its Up next (queued songs first, then the radio's). */
         public final List<Row> songs = new ArrayList<>();
@@ -193,13 +193,13 @@ public final class CarMusic {
     }
 
     /**
-     * Main thread. The car carries on with TuanTube's song from the phone: the song, where it is, and
+     * Main thread. The car carries on with ChuanTube's song from the phone: the song, where it is, and
      * its Up next; the phone's player pauses. Null (the phone left alone) when it has no song.
      */
     @Nullable
     public static Phone takeFromPhone(@Nullable com.liskovsoft.smartyoutubetv2.common.app.models.data.Video playing,
                                       @Nullable androidx.media3.exoplayer.ExoPlayer player) {
-        if (playing == null || player == null || !TuanTube.isMusic(playing)) {
+        if (playing == null || player == null || !ChuanTube.isMusic(playing)) {
             return null;
         }
         List<com.liskovsoft.smartyoutubetv2.common.app.models.data.Video> order = new ArrayList<>();
@@ -209,20 +209,20 @@ public final class CarMusic {
         if (queued != null) { // null with nothing queued
             order.addAll(queued);
         }
-        List<com.liskovsoft.smartyoutubetv2.common.app.models.data.Video> upNext = TuanTube.upNext(playing);
+        List<com.liskovsoft.smartyoutubetv2.common.app.models.data.Video> upNext = ChuanTube.upNext(playing);
         if (upNext != null) {
             order.addAll(upNext);
         }
         Phone phone = new Phone();
         Set<String> seen = new LinkedHashSet<>();
         for (com.liskovsoft.smartyoutubetv2.common.app.models.data.Video video : order) {
-            if (video == null || video.videoId == null || !TuanTube.isMusic(video) || !seen.add(video.videoId)) {
+            if (video == null || video.videoId == null || !ChuanTube.isMusic(video) || !seen.add(video.videoId)) {
                 continue; // a Tuantobe video queued after the song stays on the phone
             }
-            MusicApi.Item item = TuanTube.item(video);
-            String art = item.art != null ? item.art : TuanTube.art(video);
+            MusicApi.Item item = ChuanTube.item(video);
+            String art = item.art != null ? item.art : ChuanTube.art(video);
             phone.songs.add(new Row(video.videoId, item.title != null ? item.title : "",
-                    item.artist != null ? item.artist : TuanTube.artist(item.subtitle), MusicApi.sized(art, 544)));
+                    item.artist != null ? item.artist : ChuanTube.artist(item.subtitle), MusicApi.sized(art, 544)));
             phone.files.add(video.localUri);
         }
         phone.position = player.getCurrentPosition();
@@ -230,39 +230,39 @@ public final class CarMusic {
         return phone;
     }
 
-    /** The songs played in TuanTube on this phone, newest first: TuanTube's History. */
+    /** The songs played in ChuanTube on this phone, newest first: ChuanTube's History. */
     @NonNull
     public static List<Row> recents(@NonNull Context context) {
-        return rows(TuanTube.history(context));
+        return rows(ChuanTube.history(context));
     }
 
-    /** A song the car played goes into TuanTube's History too. Main thread. */
+    /** A song the car played goes into ChuanTube's History too. Main thread. */
     public static void remember(@NonNull Context context, @NonNull String videoId, @Nullable String title,
                                 @Nullable String artist, @Nullable String art) {
-        TuanTube.remember(context, videoId, title, artist, art);
+        ChuanTube.remember(context, videoId, title, artist, art);
     }
 
-    /** Car settings (TuanTube's settings page has them): similar songs after the queue's end. */
+    /** Car settings (ChuanTube's settings page has them): similar songs after the queue's end. */
     public static boolean autoplay(@NonNull Context context) {
-        return TuanTube.prefs(context).getBoolean("car_autoplay", true);
+        return ChuanTube.prefs(context).getBoolean("car_autoplay", true);
     }
 
     static void setAutoplay(@NonNull Context context, boolean on) {
-        TuanTube.prefs(context).edit().putBoolean("car_autoplay", on).apply();
+        ChuanTube.prefs(context).edit().putBoolean("car_autoplay", on).apply();
     }
 
     /** The line being sung in the title's place on the car's screen. */
     public static boolean lyrics(@NonNull Context context) {
-        return TuanTube.prefs(context).getBoolean("car_lyrics", false);
+        return ChuanTube.prefs(context).getBoolean("car_lyrics", false);
     }
 
     public static void setLyrics(@NonNull Context context, boolean on) {
-        TuanTube.prefs(context).edit().putBoolean("car_lyrics", on).apply();
+        ChuanTube.prefs(context).edit().putBoolean("car_lyrics", on).apply();
     }
 
-    /** The sound the car fetches at most: TuanTube's Streaming quality for the network it is on. */
+    /** The sound the car fetches at most: ChuanTube's Streaming quality for the network it is on. */
     public static int maxAudioBitrate(@NonNull Context context) {
-        return TuanTube.maxAudioBitrate(context);
+        return ChuanTube.maxAudioBitrate(context);
     }
 
     private static List<Row> rows(List<MusicApi.Shelf> shelves) {

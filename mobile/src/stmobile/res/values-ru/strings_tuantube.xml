@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- TuanTube interface: Russian translation. Brand names remain unchanged. -->
-    <string name="tuantube_try">Попробовать TuanTube</string>
+    <!-- ChuanTube interface: Russian translation. Brand names remain unchanged. -->
+    <string name="tuantube_try">Попробовать ChuanTube</string>
     <string name="tuantube_home">Главная</string>
     <string name="tuantube_explore">Обзор</string>
     <string name="tuantube_library">Библиотека</string>
     <string name="tuantube_search">Поиск</string>
     <string name="tuantube_search_hint">Песни, альбомы, исполнители</string>
     <string name="tuantube_back">Назад</string>
-    <string name="tuantube_settings">Настройки TuanTube</string>
+    <string name="tuantube_settings">Настройки ChuanTube</string>
     <string name="tuantube_account">Аккаунт и настройки</string>
     <string name="tuantube_add_account">Добавить аккаунт</string>
-    <string name="tuantube_to_tuantobe">Вернуться в TuanTube</string>
+    <string name="tuantube_to_tuantobe">Вернуться в ChuanTube</string>
     <string name="tuantube_show_all">Показать все</string>
     <string name="tuantube_more">Ещё</string>
     <string name="tuantube_play">Воспроизвести</string>
@@ -39,7 +39,7 @@
     <string name="tuantube_filter_artists">Исполнители</string>
     <string name="tuantube_filter_playlists">Плейлисты</string>
     <string name="tuantube_set_customize">Персонализация</string>
-    <string name="tuantube_set_brand_name">Название TuanTube рядом с логотипом</string>
+    <string name="tuantube_set_brand_name">Название ChuanTube рядом с логотипом</string>
     <string name="tuantube_set_brand_name_summary">Без подписи в углу главной останется только сердце.</string>
     <string name="tuantube_queue">Далее</string>
     <string name="tuantube_lyrics">Текст песни</string>
@@ -58,11 +58,11 @@
     <string name="tuantube_unsave">Удалить из библиотеки</string>
     <string name="tuantube_save_sign_in">Войдите, чтобы сохранять музыку в библиотеку</string>
     <string name="tuantube_save_failed">Не удалось изменить библиотеку</string>
-    <!-- TuanTube's Equalizer -->
-    <string name="tuantube_eq">Эквалайзер TuanTube</string>
+    <!-- ChuanTube's Equalizer -->
+    <string name="tuantube_eq">Эквалайзер ChuanTube</string>
     <string name="tuantube_eq_sound">Звук</string>
     <string name="tuantube_eq_off">Выкл.</string>
-    <string name="tuantube_eq_note">Для музыки TuanTube; на видео TuanTube не влияет.</string>
+    <string name="tuantube_eq_note">Для музыки ChuanTube; на видео ChuanTube не влияет.</string>
     <string name="tuantube_eq_dynamic">Динамический</string>
     <string name="tuantube_eq_manual">Вручную</string>
     <string name="tuantube_eq_tone">Тембр</string>
@@ -99,14 +99,14 @@
     <string name="tuantube_eq_system">Системный эквалайзер</string>
     <string name="tuantube_eq_system_summary">Системная панель эквалайзера телефона</string>
     <string name="tuantube_eq_system_none">На этом телефоне нет панели эквалайзера</string>
-    <string name="tuantube_eq_system_note">Обрабатывает звук после эквалайзера TuanTube, на уровне телефона. При включении обоих применяются обе настройки.</string>
-    <string name="tuantube_link_tuantobe">TuanTube →</string>
-    <string name="tuantube_link_tuantube">TuanTube →</string>
-    <string name="tuantube_home_hint">Нажмите на значок, чтобы перейти в TuanTube</string>
-    <string name="tuantube_tuantobe_hint">Нажмите на значок, чтобы перейти в TuanTube</string>
+    <string name="tuantube_eq_system_note">Обрабатывает звук после эквалайзера ChuanTube, на уровне телефона. При включении обоих применяются обе настройки.</string>
+    <string name="tuantube_link_tuantobe">ChuanTube →</string>
+    <string name="tuantube_link_tuantube">ChuanTube →</string>
+    <string name="tuantube_home_hint">Нажмите на значок, чтобы перейти в ChuanTube</string>
+    <string name="tuantube_tuantobe_hint">Нажмите на значок, чтобы перейти в ChuanTube</string>
     <string name="tuantube_cached">Песни в кеше</string>
     <string name="tuantube_cached_summary">Воспроизведение без сети</string>
-    <string name="tuantube_storage_songs">Песни TuanTube (в кеше)</string>
+    <string name="tuantube_storage_songs">Песни ChuanTube (в кеше)</string>
     <plurals name="tuantube_storage_songs_value">
         <item quantity="one">%1$s · %2$d песня</item>
         <item quantity="few">%1$s · %2$d песни</item>

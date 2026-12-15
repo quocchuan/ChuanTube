@@ -44,7 +44,7 @@ public final class DownloadItem {
     /** A part of the video only (issue #241): start and end in ms; both 0 = the whole video. */
     public volatile long clipStartMs;
     public volatile long clipEndMs;
-    /** TUANTUBE: downloaded from TuanTube: listed on its Library's Downloads, not on Tuantobe's. */
+    /** TUANTUBE: downloaded from ChuanTube: listed on its Library's Downloads, not on Tuantobe's. */
     public volatile boolean song;
 
     public volatile int state = STATE_QUEUED;

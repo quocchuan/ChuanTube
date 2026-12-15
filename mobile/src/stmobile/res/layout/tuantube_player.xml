@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TUANTUBE: the music look of the player (TuanTubePlayerSkin), over the whole watch page while a
-     TuanTube song plays: the art full-bleed at the top fading out into its own blur, the song, a thick
+<!-- TUANTUBE: the music look of the player (ChuanTubePlayerSkin), over the whole watch page while a
+     ChuanTube song plays: the art full-bleed at the top fading out into its own blur, the song, a thick
      bar, the transport, the volume, and Lyrics / Cast / Up next. Text is white on the art's dark
      scrim in both themes, as the video player's is; the buttons are glowing glass over the art. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -26,7 +26,7 @@
         android:contentDescription="@null"
         android:scaleType="centerCrop" />
 
-    <!-- Darker on a bright cover (TuanTubePlayerSkin.dimForCover), so the white buttons stay clear (#323). -->
+    <!-- Darker on a bright cover (ChuanTubePlayerSkin.dimForCover), so the white buttons stay clear (#323). -->
     <View
         android:id="@+id/tuantube_player_scrim"
         android:layout_width="match_parent"
@@ -36,7 +36,7 @@
 
     <!-- The art's lower part fades out to nothing, so it melts into its own blur under the controls. -->
     <view
-        class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$FadeImage"
+        class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$FadeImage"
         android:id="@+id/tuantube_player_art"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -46,10 +46,10 @@
 
     </com.newtube.mobile.ui.common.GlassSource>
 
-    <!-- The song's moving cover (TuanTubeCanvas), muted and looping over the still one; the skin
+    <!-- The song's moving cover (ChuanTubeCanvas), muted and looping over the still one; the skin
          keeps it on the cover's place, size and motion every frame. -->
     <view
-        class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$FadeFrame"
+        class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$FadeFrame"
         android:id="@+id/tuantube_player_canvas"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -196,7 +196,7 @@
         </LinearLayout>
 
         <view
-            class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$LyricsScroll"
+            class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$LyricsScroll"
             android:id="@+id/tuantube_player_lyrics_scroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -257,7 +257,7 @@
                 android:textSize="14sp" />
 
             <view
-                class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$QueueList"
+                class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$QueueList"
                 android:id="@+id/tuantube_player_queue_list"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -452,7 +452,7 @@
         </LinearLayout>
 
         <view
-            class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$GlowSeek"
+            class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$GlowSeek"
             android:id="@+id/tuantube_player_seek"
             android:layout_width="match_parent"
             android:layout_height="28dp"
@@ -502,7 +502,7 @@
                 android:layout_weight="1">
 
                 <view
-                    class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$GlowIcon"
+                    class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$GlowIcon"
                     android:id="@+id/tuantube_player_previous"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
@@ -520,7 +520,7 @@
                 android:layout_weight="1">
 
                 <view
-                    class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$GlowIcon"
+                    class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$GlowIcon"
                     android:id="@+id/tuantube_player_play"
                     android:layout_width="124dp"
                     android:layout_height="124dp"
@@ -538,7 +538,7 @@
                 android:layout_weight="1">
 
                 <view
-                    class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$GlowIcon"
+                    class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$GlowIcon"
                     android:id="@+id/tuantube_player_next"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
@@ -589,7 +589,7 @@
                 android:clipToPadding="false">
 
                 <view
-                    class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$GlowSeek"
+                    class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$GlowSeek"
                     android:id="@+id/tuantube_player_volume"
                     android:layout_width="match_parent"
                     android:layout_height="28dp"
@@ -657,7 +657,7 @@
                 android:paddingEnd="14dp">
 
                 <view
-                    class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$EqBars"
+                    class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$EqBars"
                     android:id="@+id/tuantube_player_eq"
                     android:layout_width="14dp"
                     android:layout_height="14dp" />

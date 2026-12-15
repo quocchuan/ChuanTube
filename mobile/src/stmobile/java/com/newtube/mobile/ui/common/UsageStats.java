@@ -10,8 +10,8 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.newtube.mobile.ui.tuantube.TuanTube;
-import com.newtube.mobile.ui.tuantube.TuanTubeActivity;
+import com.newtube.mobile.ui.tuantube.ChuanTube;
+import com.newtube.mobile.ui.tuantube.ChuanTubeActivity;
 import com.newtube.mobile.ui.playback.MobilePlaybackActivity;
 
 import java.text.SimpleDateFormat;
@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * TUANTOBE(stats): daily on-screen time, playback time and opens for Tuantobe and TuanTube.
+ * TUANTOBE(stats): daily on-screen time, playback time and opens for Tuantobe and ChuanTube.
  * Kept on this phone only (prefs "tuantobe_usage", the last 60 days); each greeting shows its side.
  */
 public final class UsageStats {
@@ -102,8 +102,8 @@ public final class UsageStats {
             return;
         }
         Activity activity = sStarted.get(sStarted.size() - 1);
-        boolean music = activity instanceof TuanTubeActivity || (activity instanceof MobilePlaybackActivity
-                && TuanTube.isMusic(((MobilePlaybackActivity) activity).getVideo()));
+        boolean music = activity instanceof ChuanTubeActivity || (activity instanceof MobilePlaybackActivity
+                && ChuanTube.isMusic(((MobilePlaybackActivity) activity).getVideo()));
         sScreen.setKind(music ? TUANTUBE : APP);
     }
 
@@ -113,7 +113,7 @@ public final class UsageStats {
     }
 
     public static void videoOpened(boolean song) {
-        updateScreen(); // The player may have learned this is a TuanTube song since setVideo.
+        updateScreen(); // The player may have learned this is a ChuanTube song since setVideo.
         checkpoint();
         // A source change can leave isPlaying true. The checkpoint booked the previous item.
         if (sPlayback.kind != null) sPlayback.kind = song ? LISTEN : WATCH;

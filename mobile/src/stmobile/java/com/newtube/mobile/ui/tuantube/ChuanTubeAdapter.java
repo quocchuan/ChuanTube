@@ -27,7 +27,7 @@ import java.util.List;
  * TUANTUBE: one page as rows - shelf titles, sideways shelves (big cards, tiles, moods, or songs
  * four to a column as Home's Recents), a page head, plain song rows, and Settings' switches.
  */
-final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+final class ChuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     interface Host {
         void open(MusicApi.Item item, List<MusicApi.Item> siblings);
 
@@ -57,7 +57,7 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     static final int CAROUSEL = 1;
     static final int SONG = 2;
     static final int HEADER = 3;
-    /** A page that is one view of its own (TuanTube's settings and Equalizer). */
+    /** A page that is one view of its own (ChuanTube's settings and Equalizer). */
     static final int VIEW = 4;
     /** Search's top result. */
     static final int TOP = 5;
@@ -131,7 +131,7 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         };
     }
 
-    TuanTubeAdapter(Host host) {
+    ChuanTubeAdapter(Host host) {
         mHost = host;
     }
 
@@ -322,7 +322,7 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
-        if (payloads.contains(PROGRESS)) { // TuanTube's Downloads ticking: no cover reload, no flicker
+        if (payloads.contains(PROGRESS)) { // ChuanTube's Downloads ticking: no cover reload, no flicker
             Row row = mRows.get(position);
             if (row.type == SONG && row.item != null) {
                 TextView subtitle = holder.itemView.findViewById(R.id.tuantube_subtitle);
@@ -408,7 +408,7 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 // a grid cell's 5dp margins make it 20; a column's songs bring 10dp of their own (room for the press pill)
                 int side = dp(view.getContext(), grid ? 15 : row.style == COLUMNS ? 10 : 20);
                 list.setPadding(side, 0, side, 0);
-                boolean dial = row.shelf.dial && TuanTube.speedDial(view.getContext());
+                boolean dial = row.shelf.dial && ChuanTube.speedDial(view.getContext());
                 CoverGlow.attach(list);
                 list.swapAdapter(new Carousel(row, dial), true); // its cards go back to the pool, not away
                 list.setOnFlingListener(null);
@@ -423,7 +423,7 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private void bindHead(View view, Row row) {
         MusicApi.Item head = row.item;
         ImageView hero = view.findViewById(R.id.tuantube_hero);
-        Glide.with(hero).load(head.art).placeholder(new TuanTubeCover(head.title)).into(hero);
+        Glide.with(hero).load(head.art).placeholder(new ChuanTubeCover(head.title)).into(hero);
         RecyclerView.LayoutParams lp = (RecyclerView.LayoutParams) view.getLayoutParams();
         lp.topMargin = mList != null ? -mList.getPaddingTop() : 0;
         ((TextView) view.findViewById(R.id.tuantube_title)).setText(head.title);
@@ -540,13 +540,13 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             cover.setRadius(item.round ? card.getLayoutParams().width / 2f : (Float) cover.getTag());
         }
         if (art != null) {
-            android.graphics.drawable.Drawable cover = new TuanTubeCover(item.title);
+            android.graphics.drawable.Drawable cover = new ChuanTubeCover(item.title);
             if (item.icon != 0) { // its sign in the middle of its cover
                 android.graphics.drawable.Drawable glyph = art.getContext().getDrawable(item.icon).mutate();
                 glyph.setTint(0xF2FFFFFF);
                 android.graphics.drawable.LayerDrawable layers =
                         new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {
-                                new TuanTubeCover(item.title, 0xFF2E7DFF), glyph});
+                                new ChuanTubeCover(item.title, 0xFF2E7DFF), glyph});
                 int side = dp(art.getContext(), 56);
                 layers.setLayerSize(1, side, side);
                 layers.setLayerGravity(1, android.view.Gravity.CENTER);
@@ -585,7 +585,7 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         }
                     })
                     .into(art);
-            art.setForeground(TuanTubePlaying.on(art.getContext(), item.videoId)); // bars while it plays
+            art.setForeground(ChuanTubePlaying.on(art.getContext(), item.videoId)); // bars while it plays
         }
         bindDownload(view, item);
     }
@@ -830,8 +830,8 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     mHost.songMenu(v, item);
                     return true;
                 });
-            } else if (TuanTubeLibrary.isPlaylist(item.browseId)
-                    || TuanTubeLibrary.isSaved(view.getContext(), item.browseId)
+            } else if (ChuanTubeLibrary.isPlaylist(item.browseId)
+                    || ChuanTubeLibrary.isSaved(view.getContext(), item.browseId)
                     || (item.browseId != null && item.browseId.startsWith("VLPL") && MusicApi.signedIn(view.getContext()))) {
                 view.setOnLongClickListener(v -> { // an account playlist: the host opens it in the Library only
                     mHost.cardMenu(v, item);
@@ -851,10 +851,10 @@ final class TuanTubeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 ((MaterialCardView) view.findViewById(cards[i])).setCardBackgroundColor(color);
                 ImageView art = view.findViewById(arts[i]);
                 String cover = covers == null || covers.isEmpty() ? null : covers.get(Math.min(i, covers.size() - 1));
-                Glide.with(art).load(cover).placeholder(new TuanTubeCover(item.title + i, color)).into(art);
+                Glide.with(art).load(cover).placeholder(new ChuanTubeCover(item.title + i, color)).into(art);
             }
             if (covers != null || item.browseId == null || !STACK_LOADING.add(key)) return;
-            TuanTube.run((Activity) mHost, () -> {
+            ChuanTube.run((Activity) mHost, () -> {
                 List<String> found = new ArrayList<>(); // ponytail: one browse per card, cached for the process
                 for (MusicApi.Shelf shelf : MusicApi.browse(view.getContext(), item.browseId, item.params)) {
                     if (shelf.header) continue;

@@ -26,7 +26,7 @@ final class CoffeeSheet {
     private CoffeeSheet() { }
 
     static void show(Context context) {
-        if (true) return; // TuanTube: donate sheet disabled
+        if (true) return; // ChuanTube: donate sheet disabled
         BottomSheetDialog sheet = com.newtube.mobile.ui.common.Haptics.watch(new BottomSheetDialog(context)); // TUANTOBE(glass): frosted
         Context themed = sheet.getContext();
         ViewGroup root = (ViewGroup) LayoutInflater.from(themed).inflate(R.layout.sheet_mobile_coffee, null);

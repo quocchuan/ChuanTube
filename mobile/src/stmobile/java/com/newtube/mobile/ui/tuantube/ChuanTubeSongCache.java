@@ -38,14 +38,14 @@ import java.util.concurrent.Executors;
  * fetch: it is never retried, the player resolves its own when the song opens.
  */
 @UnstableApi
-public final class TuanTubeSongCache {
-    private static final String TAG = "TuanTubeSongCache";
+public final class ChuanTubeSongCache {
+    private static final String TAG = "ChuanTubeSongCache";
     private static final long CHUNK_BYTES = 2L * 1024 * 1024;
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
     /** The song being fetched; a newer target stops the older fetch at its next chunk. */
     private static volatile String sTarget;
 
-    private TuanTubeSongCache() {
+    private ChuanTubeSongCache() {
     }
 
     /** Fetch {@code videoId} in {@code formatId}'s format ("251", "251-drc"; null: the best Opus). */
@@ -95,7 +95,7 @@ public final class TuanTubeSongCache {
     // ------------------------------------------------------------------------------ Cached songs
 
     /**
-     * Library's Cached songs: each song TuanTube put into the player's cache, with its stream's link and
+     * Library's Cached songs: each song ChuanTube put into the player's cache, with its stream's link and
      * length, so a song whole in the cache plays from it with no network (the cache finds it by the
      * link's id and itag, however old the link). Listed while its bytes are all there; the cache's
      * own eviction or Clear cache drops it.
@@ -130,11 +130,11 @@ public final class TuanTubeSongCache {
                     new androidx.media3.datasource.cache.ContentMetadataMutations();
             androidx.media3.datasource.cache.ContentMetadataMutations.setContentLength(mutations, length);
             cache.applyContentMetadataMutations(key(url), mutations);
-            MusicApi.Item item = TuanTube.known(videoId);
+            MusicApi.Item item = ChuanTube.known(videoId);
             org.json.JSONObject song = new org.json.JSONObject()
                     .put("u", url).put("l", length)
                     .put("t", item != null ? item.title : null)
-                    .put("a", item != null ? (item.artist != null ? item.artist : TuanTube.artist(item.subtitle)) : null)
+                    .put("a", item != null ? (item.artist != null ? item.artist : ChuanTube.artist(item.subtitle)) : null)
                     .put("i", item != null ? item.art : null)
                     .put("d", item != null ? item.duration : null);
             android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);

@@ -12,21 +12,21 @@ import org.junit.Test;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-public class TuanTubeSpatialTest {
+public class ChuanTubeSpatialTest {
     private static final int FRAMES = 48_000;
 
     @After
     public void tearDown() {
-        TuanTubeSpatial.setAmount(0f);
-        TuanTubeSpatial.setBass(0f);
-        TuanTubeSpatial.setWide(false);
-        TuanTubeEq.setPlaying(false);
+        ChuanTubeSpatial.setAmount(0f);
+        ChuanTubeSpatial.setBass(0f);
+        ChuanTubeSpatial.setWide(false);
+        ChuanTubeEq.setPlaying(false);
     }
 
     @Test
     public void wideSpreadsTheStereoAndNeverClips() throws Exception {
-        TuanTubeEq.setPlaying(true);
-        TuanTubeSpatial.setWide(true);
+        ChuanTubeEq.setPlaying(true);
+        ChuanTubeSpatial.setWide(true);
         for (float sample : run(loudStereo())) {
             assertTrue("sample " + sample, Math.abs(sample) < 1f);
         }
@@ -49,8 +49,8 @@ public class TuanTubeSpatialTest {
     /** A -3 dBFS 1 kHz tone, opposite in each ear: Wide pushes it far past full scale, and must only turn it down. */
     @Test
     public void wideTurnsLoudPeaksDownWithoutDistortingThem() throws Exception {
-        TuanTubeEq.setPlaying(true);
-        TuanTubeSpatial.setWide(true);
+        ChuanTubeEq.setPlaying(true);
+        ChuanTubeSpatial.setWide(true);
         float[] in = new float[FRAMES * 2];
         for (int f = 0; f < FRAMES; f++) {
             in[f * 2] = 0.708f * (float) Math.sin(2 * Math.PI * 1_000 * f / 48_000.0);
@@ -75,9 +75,9 @@ public class TuanTubeSpatialTest {
 
     @Test
     public void cinemaOnFullScaleSoundNeverClips() throws Exception {
-        TuanTubeEq.setPlaying(true);
-        TuanTubeSpatial.setAmount(1.3f);
-        TuanTubeSpatial.setBass(1f);
+        ChuanTubeEq.setPlaying(true);
+        ChuanTubeSpatial.setAmount(1.3f);
+        ChuanTubeSpatial.setBass(1f);
         float[] out = run(loudStereo());
         for (int i = 0; i < out.length; i++) {
             assertTrue("sample " + i + " = " + out[i], Math.abs(out[i]) < 1f);
@@ -86,8 +86,8 @@ public class TuanTubeSpatialTest {
 
     @Test
     public void theHeadModelKeepsACentredSongCentredAndAsLoud() throws Exception {
-        TuanTubeEq.setPlaying(true);
-        TuanTubeSpatial.setAmount(1f);
+        ChuanTubeEq.setPlaying(true);
+        ChuanTubeSpatial.setAmount(1f);
         float[] in = new float[FRAMES * 2];
         for (int f = 0; f < FRAMES; f++) {
             in[f * 2] = in[f * 2 + 1] = 0.3f * (float) Math.sin(2 * Math.PI * 1_000 * f / 48_000.0);
@@ -110,8 +110,8 @@ public class TuanTubeSpatialTest {
 
     @Test
     public void offCopiesTheSoundUntouched() throws Exception {
-        TuanTubeEq.setPlaying(true);
-        TuanTubeSpatial.setAmount(0f);
+        ChuanTubeEq.setPlaying(true);
+        ChuanTubeSpatial.setAmount(0f);
         float[] in = loudStereo();
         float[] out = run(in);
         for (int i = 0; i < in.length; i++) {
@@ -121,8 +121,8 @@ public class TuanTubeSpatialTest {
 
     @Test
     public void strongOnFullScaleSoundNeverClipsAndChangesIt() throws Exception {
-        TuanTubeEq.setPlaying(true);
-        TuanTubeSpatial.setAmount(1f);
+        ChuanTubeEq.setPlaying(true);
+        ChuanTubeSpatial.setAmount(1f);
         float[] in = loudStereo();
         float[] out = run(in);
         boolean changed = false;
@@ -135,8 +135,8 @@ public class TuanTubeSpatialTest {
 
     @Test
     public void aTuantobeVideoKeepsItsSound() throws Exception {
-        TuanTubeEq.setPlaying(false);
-        TuanTubeSpatial.setAmount(1f);
+        ChuanTubeEq.setPlaying(false);
+        ChuanTubeSpatial.setAmount(1f);
         float[] in = loudStereo();
         float[] out = run(in);
         for (int i = 0; i < in.length; i++) {
@@ -155,7 +155,7 @@ public class TuanTubeSpatialTest {
     }
 
     private static float[] run(float[] in) throws Exception {
-        AudioProcessor processor = TuanTubeSpatial.processor();
+        AudioProcessor processor = ChuanTubeSpatial.processor();
         processor.configure(new AudioProcessor.AudioFormat(48_000, 2, C.ENCODING_PCM_FLOAT));
         processor.flush();
         ByteBuffer buffer = ByteBuffer.allocateDirect(in.length * 4).order(ByteOrder.nativeOrder());

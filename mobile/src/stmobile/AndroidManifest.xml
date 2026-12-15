@@ -460,7 +460,7 @@
 
         <!-- TUANTUBE: the music screen (Home / Explore / Library / Search). -->
         <activity
-            android:name="com.newtube.mobile.ui.tuantube.TuanTubeActivity"
+            android:name="com.newtube.mobile.ui.tuantube.ChuanTubeActivity"
             android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
@@ -566,9 +566,9 @@
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 
-        <!-- TUANTOBE(android auto, issue #253): TuanTube in the car, sound only, on its own player
-             (CarMediaService). The phone's player and screens never use it. The car shows it as TuanTube,
-             with TuanTube's icon: it plays only music. -->
+        <!-- TUANTOBE(android auto, issue #253): ChuanTube in the car, sound only, on its own player
+             (CarMediaService). The phone's player and screens never use it. The car shows it as ChuanTube,
+             with ChuanTube's icon: it plays only music. -->
         <service
             android:name="com.newtube.mobile.car.CarMediaService"
             android:icon="@drawable/ic_tuantube"

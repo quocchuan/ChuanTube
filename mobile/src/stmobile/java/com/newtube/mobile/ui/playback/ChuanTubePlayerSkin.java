@@ -37,7 +37,7 @@ import com.newtube.mobile.ui.common.Glass;
 import com.newtube.mobile.ui.common.GlassView;
 import com.newtube.mobile.ui.common.GlowProgressBar;
 import com.newtube.mobile.ui.common.Haptics;
-import com.newtube.mobile.ui.tuantube.TuanTube;
+import com.newtube.mobile.ui.tuantube.ChuanTube;
 
 import java.util.List;
 import java.util.Locale;
@@ -45,9 +45,9 @@ import java.util.Locale;
 /**
  * TUANTUBE: the music look of {@link MobilePlaybackActivity}. The activity keeps owning the player
  * (so a song gets the video path's source planning and 403 recovery); this view only covers the
- * watch page while a TuanTube song plays and drives the player through {@link Controls}.
+ * watch page while a ChuanTube song plays and drives the player through {@link Controls}.
  */
-public final class TuanTubePlayerSkin {
+public final class ChuanTubePlayerSkin {
     interface Controls {
         long position();
 
@@ -160,7 +160,7 @@ public final class TuanTubePlayerSkin {
         }
     };
 
-    TuanTubePlayerSkin(ViewGroup parent, Controls controls) {
+    ChuanTubePlayerSkin(ViewGroup parent, Controls controls) {
         mControls = controls;
         Context context = parent.getContext();
         mRoot = LayoutInflater.from(context).inflate(R.layout.tuantube_player, parent, false);
@@ -300,9 +300,9 @@ public final class TuanTubePlayerSkin {
         bounce(mRoot.findViewById(R.id.tuantube_player_cast), mControls::cast);
         bounce(mRoot.findViewById(R.id.tuantube_player_queue), () -> setMode(mMode == QUEUE ? NORMAL : QUEUE));
         android.widget.ImageView mode = mRoot.findViewById(R.id.tuantube_player_mode);
-        showPlayMode(mode, com.newtube.mobile.ui.tuantube.TuanTube.playMode(mRoot.getContext()));
+        showPlayMode(mode, com.newtube.mobile.ui.tuantube.ChuanTube.playMode(mRoot.getContext()));
         bounce(mode, () -> {
-            int next = com.newtube.mobile.ui.tuantube.TuanTube.nextPlayMode(mode.getContext());
+            int next = com.newtube.mobile.ui.tuantube.ChuanTube.nextPlayMode(mode.getContext());
             // No message: the old icon spins away and the new one springs in, turning on the way.
             mode.animate().cancel();
             mode.animate().scaleX(0f).scaleY(0f).rotation(-120f).setDuration(140)
@@ -400,7 +400,7 @@ public final class TuanTubePlayerSkin {
     private androidx.media3.ui.PlayerView mCanvasVideo;
     @Nullable private androidx.media3.exoplayer.ExoPlayer mCanvasPlayer;
     /** The song's clip, kept while the player is hidden so it plays again when shown. */
-    @Nullable private com.newtube.mobile.ui.tuantube.TuanTubeCanvas.Clip mCanvasClip;
+    @Nullable private com.newtube.mobile.ui.tuantube.ChuanTubeCanvas.Clip mCanvasClip;
     /** 0: hidden, 1: shown (times the still cover's own alpha, which it follows). */
     private float mCanvasLevel;
 
@@ -454,10 +454,10 @@ public final class TuanTubePlayerSkin {
     }
 
     /** Play {@code clip} muted and looping over the cover; it fades in with its first frame. */
-    private void startCanvas(com.newtube.mobile.ui.tuantube.TuanTubeCanvas.Clip clip) {
+    private void startCanvas(com.newtube.mobile.ui.tuantube.ChuanTubeCanvas.Clip clip) {
         mCanvasClip = clip;
         // Battery saver, a hot phone or Reduce motion: the still cover (asked again with the next song or show).
-        if (!com.newtube.mobile.ui.tuantube.TuanTubeCanvas.mayMove(mRoot.getContext())) return;
+        if (!com.newtube.mobile.ui.tuantube.ChuanTubeCanvas.mayMove(mRoot.getContext())) return;
         if (mCanvasPlayer == null) {
             Context context = mRoot.getContext().getApplicationContext();
             // A plain HTTP stack (not the InnerTube client), the clip kept in the media cache so a loop or replay is free;
@@ -509,7 +509,7 @@ public final class TuanTubePlayerSkin {
     void reloadCanvas(Video video) {
         stopCanvas();
         String canvasFor = video.videoId;
-        com.newtube.mobile.ui.tuantube.TuanTubeCanvas.find(mRoot.getContext(), video, clip -> {
+        com.newtube.mobile.ui.tuantube.ChuanTubeCanvas.find(mRoot.getContext(), video, clip -> {
             if (clip != null && canvasFor.equals(mVideoId)) startCanvas(clip);
         });
     }
@@ -1017,9 +1017,9 @@ public final class TuanTubePlayerSkin {
         mVideo = video;
         boolean switching = mVideoId != null && video.videoId != null && !video.videoId.equals(mVideoId);
         View smoothHint = mRoot.findViewById(R.id.tuantube_player_smooth_hint);
-        smoothHint.setVisibility(TuanTube.showSmoothHint(mRoot.getContext()) ? View.VISIBLE : View.GONE);
+        smoothHint.setVisibility(ChuanTube.showSmoothHint(mRoot.getContext()) ? View.VISIBLE : View.GONE);
         mRoot.findViewById(R.id.tuantube_player_smooth_hint_close).setOnClickListener(v -> {
-            TuanTube.closeSmoothHint(v.getContext());
+            ChuanTube.closeSmoothHint(v.getContext());
             smoothHint.setVisibility(View.GONE);
         });
         Runnable names = () -> {
@@ -1056,13 +1056,13 @@ public final class TuanTubePlayerSkin {
         if (video.videoId != null && !video.videoId.equals(mVideoId)) {
             mVideoId = video.videoId;
             mNextArtFetched = false;
-            images().load(TuanTube.art(video)).into((ImageView) mRoot.findViewById(R.id.tuantube_player_head_art));
+            images().load(ChuanTube.art(video)).into((ImageView) mRoot.findViewById(R.id.tuantube_player_head_art));
             fetchLyrics(video);
             reloadCanvas(video);
             if (mRoot.getContext() instanceof android.app.Activity) {
-                TuanTube.learn((android.app.Activity) mRoot.getContext(), video); // the menu's Open album, Open artist
-                TuanTube.checkLike((android.app.Activity) mRoot.getContext(), video.videoId, this::update); // the heart
-                TuanTube.remember(mRoot.getContext(), video); // TuanTube's own History
+                ChuanTube.learn((android.app.Activity) mRoot.getContext(), video); // the menu's Open album, Open artist
+                ChuanTube.checkLike((android.app.Activity) mRoot.getContext(), video.videoId, this::update); // the heart
+                ChuanTube.remember(mRoot.getContext(), video); // ChuanTube's own History
             }
             swapFormat(); // the old song's format blurs away; the new one blurs in once it plays
             // A new load hands the old song's bitmaps back to Glide, which may recycle them while the
@@ -1070,7 +1070,7 @@ public final class TuanTubePlayerSkin {
             mArt.setImageDrawable(ownCopy(mArt));
             mBg.setImageDrawable(ownCopy(mBg));
             String art = NO_MAXRES.contains(video.videoId) // known missing: straight to the fallback
-                    ? "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg" : TuanTube.art(video);
+                    ? "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg" : ChuanTube.art(video);
             String fallback = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
             com.bumptech.glide.RequestManager images = images();
             com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> cover = images.load(art)
@@ -1440,7 +1440,7 @@ public final class TuanTubePlayerSkin {
             rows.add(new QueueRow(ROW_LABEL, null, R.string.tuantube_queue_playing_next));
             rows.addAll(queued);
         }
-        List<Video> next = TuanTube.upNext(mVideo);
+        List<Video> next = ChuanTube.upNext(mVideo);
         int kind = ROW_RADIO;
         if (next.isEmpty()) {
             next = mControls.related();
@@ -1482,7 +1482,7 @@ public final class TuanTubePlayerSkin {
         if (row.kind == ROW_QUEUED) {
             com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance().remove(row.video);
         } else if (row.kind == ROW_RADIO) {
-            TuanTube.dropUpNext(row.video.videoId);
+            ChuanTube.dropUpNext(row.video.videoId);
         }
         refreshQueue();
     }
@@ -1498,7 +1498,7 @@ public final class TuanTubePlayerSkin {
         } else if (kind == ROW_RADIO) {
             List<String> ids = new java.util.ArrayList<>();
             for (Video video : order) ids.add(video.videoId);
-            TuanTube.reorderUpNext(ids);
+            ChuanTube.reorderUpNext(ids);
         }
         mQueueKey = null;
         refreshQueue();
@@ -1645,7 +1645,7 @@ public final class TuanTubePlayerSkin {
                     boolean now = row.kind == ROW_NOW;
                     ((TextView) view.findViewById(R.id.tuantube_queue_title)).setText(row.video.getTitle());
                     ((TextView) view.findViewById(R.id.tuantube_queue_artist)).setText(row.video.getAuthor());
-                    images().load(TuanTube.art(row.video)).into((ImageView) view.findViewById(R.id.tuantube_queue_art));
+                    images().load(ChuanTube.art(row.video)).into((ImageView) view.findViewById(R.id.tuantube_queue_art));
                     view.findViewById(R.id.tuantube_queue_grip).setVisibility(editable(row.kind) ? View.VISIBLE : now ? View.GONE : View.INVISIBLE);
                     view.findViewById(R.id.tuantube_queue_remove).setVisibility(now || editable(row.kind) ? View.VISIBLE : View.GONE);
                     view.findViewById(R.id.tuantube_queue_remove).setOnClickListener(v -> removeFromQueue(row));
@@ -1830,15 +1830,15 @@ public final class TuanTubePlayerSkin {
     private final android.graphics.Rect mTextClip = new android.graphics.Rect();
 
     /**
-     * The minimize drag (or Back) at fraction {@code f}. Into TuanTube's pill, the cover and the
-     * song's name shrink and fly onto the pill's own (TuanTube#pillArt says where it docks) while the
+     * The minimize drag (or Back) at fraction {@code f}. Into ChuanTube's pill, the cover and the
+     * song's name shrink and fly onto the pill's own (ChuanTube#pillArt says where it docks) while the
      * rest of the page fades off; the pill then shows in that very place. Anywhere else (the lyrics
      * up, no pill to land on) the page slides down after the finger.
      */
     void follow(float f) {
-        android.graphics.Rect to = TuanTube.pillArt();
+        android.graphics.Rect to = ChuanTube.pillArt();
         boolean fly = f > 0f && mMode == NORMAL && to != null && mArt.getWidth() != 0;
-        TuanTube.flyToPill(f, mVideo, mControls.playing(), fly);
+        ChuanTube.flyToPill(f, mVideo, mControls.playing(), fly);
         if (!fly) {
             land();
             mRoot.setTranslationY(f > 0f ? f * mRoot.getHeight() : 0f);
@@ -1865,11 +1865,11 @@ public final class TuanTubePlayerSkin {
         mArtCorner = 8 * density * clamped / scale;
         mArt.invalidateOutline();
         ((FadeImage) mArt).setFade(1f - clamped); // its melting foot firms up into a tile
-        float handoff = TuanTube.handoff(clamped); // the pill's own take over at the end
+        float handoff = ChuanTube.handoff(clamped); // the pill's own take over at the end
         mArt.setAlpha(1f - handoff);
         text.setAlpha(1f - handoff);
         // the name beside it, at the pill's text size
-        android.graphics.Rect box = TuanTube.pillText();
+        android.graphics.Rect box = ChuanTube.pillText();
         float small = 14f / 22f;
         float textScale = 1f + (small - 1f) * f;
         float textY = box.centerY() - mTextFrom.height() * small / 2f;
@@ -1971,7 +1971,7 @@ public final class TuanTubePlayerSkin {
         mRoot.removeCallbacks(mTick);
         // Unseen: the clip lets its video decoder go (phones have few; Tuantobe's player may need one).
         if (mCanvasPlayer != null && mCanvas.getVisibility() == View.VISIBLE) {
-            com.newtube.mobile.ui.tuantube.TuanTubeCanvas.Clip clip = mCanvasClip;
+            com.newtube.mobile.ui.tuantube.ChuanTubeCanvas.Clip clip = mCanvasClip;
             stopCanvas();
             mCanvasClip = clip; // back on screen: it plays again
         }
@@ -1989,12 +1989,12 @@ public final class TuanTubePlayerSkin {
     /** The heart is YouTube Music's like (Tuantobe's video like never takes for a song). */
     private void like() {
         if (mVideo != null && mRoot.getContext() instanceof android.app.Activity) {
-            com.newtube.mobile.ui.tuantube.TuanTube.toggleLike((android.app.Activity) mRoot.getContext(), mVideo.videoId, this::update);
+            com.newtube.mobile.ui.tuantube.ChuanTube.toggleLike((android.app.Activity) mRoot.getContext(), mVideo.videoId, this::update);
         }
     }
 
     private boolean liked() {
-        return mVideo != null && com.newtube.mobile.ui.tuantube.TuanTube.liked(mVideo.videoId);
+        return mVideo != null && com.newtube.mobile.ui.tuantube.ChuanTube.liked(mVideo.videoId);
     }
 
     private void update() {
@@ -2044,7 +2044,7 @@ public final class TuanTubePlayerSkin {
         }
         if (position > 3000 && mControls.playing() && mVideo != null && mVideo.localUri == null) {
             androidx.media3.common.Format heard = mControls.audioFormat(); // Library's Cached songs lists it once whole
-            com.newtube.mobile.ui.tuantube.TuanTubeSongCache.remember(mRoot.getContext(), mVideoId, heard != null ? heard.id : null);
+            com.newtube.mobile.ui.tuantube.ChuanTubeSongCache.remember(mRoot.getContext(), mVideoId, heard != null ? heard.id : null);
         }
         if (position > 8000 && mControls.playing()) { // the next song, whole, into the disk cache (once per song)
             com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController suggestions =
@@ -2053,7 +2053,7 @@ public final class TuanTubePlayerSkin {
             Video next = suggestions != null ? suggestions.getNext() : null;
             androidx.media3.common.Format format = mControls.audioFormat();
             if (next != null && next.videoId != null && !next.videoId.equals(mVideoId)) {
-                com.newtube.mobile.ui.tuantube.TuanTubeSongCache.fetch(mRoot.getContext(), next.videoId, format != null ? format.id : null);
+                com.newtube.mobile.ui.tuantube.ChuanTubeSongCache.fetch(mRoot.getContext(), next.videoId, format != null ? format.id : null);
             }
         }
     }
@@ -2066,7 +2066,7 @@ public final class TuanTubePlayerSkin {
                         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController.class);
         Video next = suggestions != null ? suggestions.getNext() : null;
         if (next == null || next.videoId == null) return;
-        String art = TuanTube.art(next);
+        String art = ChuanTube.art(next);
         String id = next.videoId;
         Glide.with(context).downloadOnly().load(art).listener(new com.bumptech.glide.request.RequestListener<java.io.File>() {
             @Override

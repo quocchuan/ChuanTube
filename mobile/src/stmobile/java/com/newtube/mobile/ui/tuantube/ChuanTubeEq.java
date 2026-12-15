@@ -12,7 +12,7 @@ import java.nio.ByteBuffer;
 import java.util.Locale;
 
 /**
- * TUANTUBE: TuanTube's own equalizer, for TuanTube songs only (Tuantobe's equalizer is Tuantobe's and is
+ * TUANTUBE: ChuanTube's own equalizer, for ChuanTube songs only (Tuantobe's equalizer is Tuantobe's and is
  * left alone). Seven bands (60 Hz to 14 kHz) run as biquads in the player's audio sink, so the curve
  * is exact and the same on every phone. Two ways to shape it:
  * <ul>
@@ -22,7 +22,7 @@ import java.util.Locale;
  * </ul>
  * Balance quietens one ear. Off, or a Tuantobe video playing: the processor copies the sound untouched.
  */
-public final class TuanTubeEq {
+public final class ChuanTubeEq {
     static final int[] FREQUENCIES = {60, 150, 400, 1000, 2500, 6000, 14000};
     static final String[] LABELS = {"60", "150", "400", "1k", "2.5k", "6k", "14k"};
     static final float MAX_DB = 12f;
@@ -53,16 +53,16 @@ public final class TuanTubeEq {
     /** The curve; null = off. Read on the audio thread, swapped from the UI. */
     @Nullable
     private static volatile Curve sCurve;
-    /** A TuanTube song is playing (set by the music player); Tuantobe videos keep their sound. */
+    /** A ChuanTube song is playing (set by the music player); Tuantobe videos keep their sound. */
     private static volatile boolean sPlaying;
     private static boolean sLoaded;
 
-    private TuanTubeEq() {
+    private ChuanTubeEq() {
     }
 
     /** A processor for one audio sink; it follows every change here live. */
     public static AudioProcessor processor(Context context) {
-        synchronized (TuanTubeEq.class) {
+        synchronized (ChuanTubeEq.class) {
             if (!sLoaded) {
                 sLoaded = true;
                 apply(context);
@@ -71,12 +71,12 @@ public final class TuanTubeEq {
         return new Processor();
     }
 
-    /** The player says whether what plays now is a TuanTube song. */
+    /** The player says whether what plays now is a ChuanTube song. */
     public static void setPlaying(boolean playing) {
         sPlaying = playing;
     }
 
-    /** A TuanTube song is playing now (TuanTubeSpatial follows it too). */
+    /** A ChuanTube song is playing now (ChuanTubeSpatial follows it too). */
     static boolean isPlaying() {
         return sPlaying;
     }

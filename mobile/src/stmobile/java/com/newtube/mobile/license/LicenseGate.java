@@ -16,7 +16,7 @@ import java.security.MessageDigest;
 import java.util.Locale;
 
 /**
- * TuanTube license: 30 days of free use from first launch, then a key unlocks the app for good.
+ * ChuanTube license: 30 days of free use from first launch, then a key unlocks the app for good.
  * Only SHA-256 hashes of the keys are stored in the app, never the keys themselves.
  */
 public final class LicenseGate {

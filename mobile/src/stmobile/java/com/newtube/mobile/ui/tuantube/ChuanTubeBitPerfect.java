@@ -26,15 +26,15 @@ import androidx.media3.exoplayer.audio.ForwardingAudioSink;
  * a DAC that doesn't offer that format, and the switch off all clear the request (the shared mixer
  * as usual). The equalizer, Spatial sound and a volume other than 100% still shape the samples.
  */
-public final class TuanTubeBitPerfect {
-    private static final String TAG = "TuanTubeBitPerfect";
+public final class ChuanTubeBitPerfect {
+    private static final String TAG = "ChuanTubeBitPerfect";
     /** The usage the request is keyed by: every player here plays USAGE_MEDIA. */
     private static final AudioAttributes MEDIA = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA).build();
     @Nullable
     private static AudioDeviceInfo sRequested;
 
-    private TuanTubeBitPerfect() {
+    private ChuanTubeBitPerfect() {
     }
 
     public static boolean supported() {
@@ -42,11 +42,11 @@ public final class TuanTubeBitPerfect {
     }
 
     public static boolean isEnabled(Context context) {
-        return supported() && TuanTube.prefs(context).getBoolean("bit_perfect", false);
+        return supported() && ChuanTube.prefs(context).getBoolean("bit_perfect", false);
     }
 
     static void setEnabled(Context context, boolean enabled) {
-        TuanTube.prefs(context).edit().putBoolean("bit_perfect", enabled).apply();
+        ChuanTube.prefs(context).edit().putBoolean("bit_perfect", enabled).apply();
         if (!enabled && supported()) {
             clear(context);
         }
@@ -75,7 +75,7 @@ public final class TuanTubeBitPerfect {
     @OptIn(markerClass = UnstableApi.class)
     @RequiresApi(34)
     private static synchronized void request(Context context, Format format) {
-        AudioDeviceInfo dac = isEnabled(context) && TuanTubeEq.isPlaying()
+        AudioDeviceInfo dac = isEnabled(context) && ChuanTubeEq.isPlaying()
                 && MimeTypes.AUDIO_RAW.equals(format.sampleMimeType) ? usbDac(context) : null;
         AudioManager audio = context.getSystemService(AudioManager.class);
         AudioMixerAttributes match = null;

@@ -184,7 +184,7 @@ final class AppPages {
                 80, Tiles.LOADER, Tiles.LOADER, Tiles.LOADER, Tiles.LOADER,
                 Tiles.LOADER, Tiles.LOADER, Tiles.LOADER, Tiles.LOADER));
 
-        // TUANTOBE(font): every screen's text, Tuantobe's and TuanTube's (AppFont; Android 8+).
+        // TUANTOBE(font): every screen's text, Tuantobe's and ChuanTube's (AppFont; Android 8+).
         if (com.newtube.mobile.ui.common.AppFont.isSupported()) {
             rows.add(SettingsRow.<String>choice(context.getString(R.string.mobile_settings_font))
                     .option(context.getString(R.string.mobile_theme_system), com.newtube.mobile.ui.common.AppFont.SYSTEM)

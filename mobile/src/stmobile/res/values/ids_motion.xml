@@ -8,6 +8,6 @@
     <item name="mobile_sheet_rim" type="id" />
     <!-- TUANTOBE(glass): a frosted sheet resting on the page's bottom edge (SheetGlass.frostDocked). -->
     <item name="mobile_sheet_docked" type="id" />
-    <!-- TUANTUBE: set on a screen's content while it blurs away for TuanTube <-> TuanTube. -->
+    <!-- TUANTUBE: set on a screen's content while it blurs away for ChuanTube <-> ChuanTube. -->
     <item name="tuantube_switching" type="id" />
 </resources>

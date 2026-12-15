@@ -23,10 +23,10 @@ import java.util.function.Supplier;
 
 /**
  * A song's menu on Tuantobe's frosted glass, in YouTube Music's order: Like, Dislike and Share across
- * the top, then its rows. Each action is Tuantobe's own where it has one. TuanTube's lists open it from
+ * the top, then its rows. Each action is Tuantobe's own where it has one. ChuanTube's lists open it from
  * a song's More; the music player opens it from its More, with its own rows added.
  */
-public final class TuanTubeSongMenu {
+public final class ChuanTubeSongMenu {
     /** A player action with an optional detail shown below its label. */
     public static final class Row {
         final int icon;
@@ -46,16 +46,16 @@ public final class TuanTubeSongMenu {
         }
     }
 
-    private TuanTubeSongMenu() {
+    private ChuanTubeSongMenu() {
     }
 
     /**
      * The music player's More: the playing song's menu, {@code upgrade} (when there is one) over
      * Convert to video and {@code tail} at the bottom. Open album or artist calls {@code minimize}
-     * first: TuanTube shows the page when it comes back.
+     * first: ChuanTube shows the page when it comes back.
      */
     public static void showForPlayer(Activity activity, Video video, Runnable minimize, @Nullable Row upgrade, Row... tail) {
-        MusicApi.Item item = TuanTube.item(video);
+        MusicApi.Item item = ChuanTube.item(video);
         Row car = null;
         if (com.newtube.mobile.car.CarMediaService.carConnected()
                 && activity instanceof com.newtube.mobile.ui.playback.MobilePlaybackActivity) {
@@ -70,17 +70,17 @@ public final class TuanTubeSongMenu {
             });
         }
         PopupWindow popup = build(activity, item, browseId -> {
-            TuanTube.openOnReturn(browseId);
+            ChuanTube.openOnReturn(browseId);
             minimize.run();
         }, car, upgrade, withEqualizer(tail, minimize));
         place(activity, popup, null, false);
     }
 
-    /** The player's menu alone: TuanTube's Equalizer, opened in TuanTube with the song minimized. */
+    /** The player's menu alone: ChuanTube's Equalizer, opened in ChuanTube with the song minimized. */
     private static Row[] withEqualizer(Row[] tail, Runnable minimize) {
         Row[] rows = new Row[tail.length + 1];
         rows[0] = new Row(R.drawable.ic_player_equalizer, R.string.tuantube_eq, () -> {
-            TuanTube.openOnReturn(TuanTube.EQUALIZER);
+            ChuanTube.openOnReturn(ChuanTube.EQUALIZER);
             minimize.run();
         });
         System.arraycopy(tail, 0, rows, 1, tail.length);
@@ -96,7 +96,7 @@ public final class TuanTubeSongMenu {
         LinearLayout content = new LinearLayout(a);
         PopupWindow popup = glassPopup(a, content, 264, 28);
         LinearLayout top = new LinearLayout(a);
-        top.setPadding(TuanTubeAdapter.dp(a, 8), TuanTubeAdapter.dp(a, 6), TuanTubeAdapter.dp(a, 8), TuanTubeAdapter.dp(a, 2));
+        top.setPadding(ChuanTubeAdapter.dp(a, 8), ChuanTubeAdapter.dp(a, 6), ChuanTubeAdapter.dp(a, 8), ChuanTubeAdapter.dp(a, 2));
         content.addView(top);
         button(top, R.drawable.ic_tuantube_heart, R.string.tuantube_like, () -> {
             popup.dismiss();
@@ -122,50 +122,50 @@ public final class TuanTubeSongMenu {
         }
         row(content, R.drawable.ic_tuantube_video, a.getString(R.string.tuantube_convert_video), null, () -> {
             popup.dismiss();
-            TuanTube.watch(a, item);
+            ChuanTube.watch(a, item);
         });
         content.addView(divider(a));
         row(content, R.drawable.ic_player_playlist_add, a.getString(R.string.dialog_add_to_playlist), null, () -> {
             popup.dismiss();
-            TuanTubeLibrary.addSheet(a, item); // a phone playlist, no account needed; a YouTube one when signed in
+            ChuanTubeLibrary.addSheet(a, item); // a phone playlist, no account needed; a YouTube one when signed in
         });
         content.addView(divider(a));
         row(content, R.drawable.ic_tuantube_radio, a.getString(R.string.tuantube_start_radio), null, () -> {
             popup.dismiss();
             MusicApi.Item radio = copy(item);
-            radio.playlistId = null; // TuanTube.video makes it the song's own radio (RDAMVM)
-            TuanTube.play(a, radio);
+            radio.playlistId = null; // ChuanTube.video makes it the song's own radio (RDAMVM)
+            ChuanTube.play(a, radio);
         });
         row(content, R.drawable.ic_tuantube_play_next, a.getString(R.string.tuantube_play_next), null, () -> {
             popup.dismiss();
-            TuanTube.queue(a, item, true);
+            ChuanTube.queue(a, item, true);
             MobileSnackbar.show(a, R.string.tuantube_queued_next);
         });
         row(content, R.drawable.ic_player_queue, a.getString(R.string.tuantube_add_queue), null, () -> {
             popup.dismiss();
-            TuanTube.queue(a, item, false);
+            ChuanTube.queue(a, item, false);
             MobileSnackbar.show(a, R.string.tuantube_queued);
         });
-        com.newtube.mobile.downloads.DownloadItem saved = TuanTube.songDownload(a, item.videoId);
+        com.newtube.mobile.downloads.DownloadItem saved = ChuanTube.songDownload(a, item.videoId);
         if (saved != null) { // already on the phone (or coming): its Delete instead of a second Download
             row(content, R.drawable.ic_tuantube_delete, a.getString(R.string.mobile_download_delete), null, () -> {
                 popup.dismiss();
                 com.newtube.mobile.downloads.DownloadMenu.delete(a, saved);
-                com.newtube.mobile.ui.playback.TuanTubePlayerSkin.forgetLyrics(a, saved.videoId);
+                com.newtube.mobile.ui.playback.ChuanTubePlayerSkin.forgetLyrics(a, saved.videoId);
                 MobileSnackbar.show(a, R.string.tuantube_download_deleted);
-                if (a instanceof TuanTubeActivity) ((TuanTubeActivity) a).downloadsChanged();
+                if (a instanceof ChuanTubeActivity) ((ChuanTubeActivity) a).downloadsChanged();
             });
         } else row(content, R.drawable.ic_tuantube_download, a.getString(R.string.tuantube_download), null, () -> {
             popup.dismiss();
-            com.newtube.mobile.downloads.DownloadPicker.show(a, TuanTube.video(item), TuanTube.downloadQuality(a));
-            if (TuanTube.downloadLyrics(a)) {
-                com.newtube.mobile.ui.playback.TuanTubePlayerSkin.keepLyrics(a, TuanTube.video(item));
+            com.newtube.mobile.downloads.DownloadPicker.show(a, ChuanTube.video(item), ChuanTube.downloadQuality(a));
+            if (ChuanTube.downloadLyrics(a)) {
+                com.newtube.mobile.ui.playback.ChuanTubePlayerSkin.keepLyrics(a, ChuanTube.video(item));
             }
         });
         row(content, R.drawable.ic_tuantube_broom, a.getString(R.string.tuantube_uncache), null, () -> {
             popup.dismiss();
             String id = item.videoId;
-            TuanTube.run(a, () -> TuanTube.uncache(a, id), (removed, error) ->
+            ChuanTube.run(a, () -> ChuanTube.uncache(a, id), (removed, error) ->
                     MobileSnackbar.show(a, removed != null && removed > 0
                             ? R.string.tuantube_uncached : R.string.tuantube_uncache_none));
         });
@@ -225,8 +225,8 @@ public final class TuanTubeSongMenu {
                             MobileSnackbar.show(activity, R.string.tuantube_karaoke_still_downloading);
                             break;
                         case READY:
-                            if (TuanTubeKaraoke.isOn()) {
-                                TuanTubeKaraoke.setOn(false);
+                            if (ChuanTubeKaraoke.isOn()) {
+                                ChuanTubeKaraoke.setOn(false);
                                 MobileSnackbar.show(activity, R.string.tuantube_karaoke_off_snack);
                             } else {
                                 enableKaraoke(activity);
@@ -243,7 +243,7 @@ public final class TuanTubeSongMenu {
                 detail = context.getString(R.string.tuantube_downloading, KaraokePack.percent());
                 break;
             case READY:
-                if (TuanTubeKaraoke.isOn()) return context.getString(R.string.mobile_menu_on);
+                if (ChuanTubeKaraoke.isOn()) return context.getString(R.string.mobile_menu_on);
                 detail = context.getString(R.string.mobile_menu_off);
                 break;
             case NOT_DOWNLOADED:
@@ -280,7 +280,7 @@ public final class TuanTubeSongMenu {
 
     private static void enableKaraoke(Activity activity) {
         Context app = activity.getApplicationContext();
-        TuanTube.run(activity, () -> KaraokePack.enable(app), (loaded, error) -> MobileSnackbar.show(activity,
+        ChuanTube.run(activity, () -> KaraokePack.enable(app), (loaded, error) -> MobileSnackbar.show(activity,
                 Boolean.TRUE.equals(loaded) ? R.string.tuantube_karaoke_on_snack : R.string.tuantube_karaoke_load_failed));
     }
 
@@ -327,8 +327,8 @@ public final class TuanTubeSongMenu {
         value.setTextSize(17);
         value.setGravity(Gravity.CENTER);
         value.setTextColor(a.getColor(R.color.mobile_color_on_surface));
-        int pad = TuanTubeAdapter.dp(a, 14);
-        value.setPadding(pad, pad, pad, TuanTubeAdapter.dp(a, 4));
+        int pad = ChuanTubeAdapter.dp(a, 14);
+        value.setPadding(pad, pad, pad, ChuanTubeAdapter.dp(a, 4));
         Runnable show = () -> value.setText(a.getString(R.string.tuantube_lyrics_offset_value,
                 (get.getAsLong() > 0 ? "+" : "") + String.format(java.util.Locale.getDefault(), "%.1f", get.getAsLong() / 1000f)));
         show.run();
@@ -360,25 +360,25 @@ public final class TuanTubeSongMenu {
         if (id == null) return;
         LinearLayout content = new LinearLayout(a);
         PopupWindow popup = glassPopup(a, content, 264, 28);
-        boolean off = TuanTubeCanvas.isOff(a, id);
+        boolean off = ChuanTubeCanvas.isOff(a, id);
         row(content, R.drawable.ic_tuantube_video, a.getString(off ? R.string.tuantube_canvas_song_on : R.string.tuantube_canvas_song_off), null, () -> {
             popup.dismiss();
-            TuanTubeCanvas.setOff(a, id, !off);
+            ChuanTubeCanvas.setOff(a, id, !off);
             reload.run();
         });
-        if (!off && TuanTubeCanvas.videoLoops(a) && TuanTubeCanvas.hasVideo(id)) {
-            boolean notVideo = TuanTubeCanvas.isNotVideo(a, id);
+        if (!off && ChuanTubeCanvas.videoLoops(a) && ChuanTubeCanvas.hasVideo(id)) {
+            boolean notVideo = ChuanTubeCanvas.isNotVideo(a, id);
             if (loop && !notVideo) {
                 row(content, R.drawable.ic_tuantube_forward, a.getString(R.string.tuantube_canvas_next_part), null, () -> {
                     popup.dismiss();
-                    TuanTubeCanvas.nextPart(a, id);
+                    ChuanTubeCanvas.nextPart(a, id);
                     reload.run();
                 });
             }
             if (loop || notVideo) row(content, R.drawable.ic_tuantube_video, a.getString(notVideo ? R.string.tuantube_canvas_use_video
                     : R.string.tuantube_canvas_not_video), null, () -> {
                 popup.dismiss();
-                TuanTubeCanvas.setNotVideo(a, id, !notVideo);
+                ChuanTubeCanvas.setNotVideo(a, id, !notVideo);
                 reload.run();
             });
         }
@@ -388,19 +388,19 @@ public final class TuanTubeSongMenu {
     /** A frosted popup like Tuantobe's: the page copied as it opens, blurred inside its corners; scrolls when taller than the screen. */
     static PopupWindow glassPopup(Activity a, LinearLayout content, int widthDp, int cornerDp) {
         content.setOrientation(LinearLayout.VERTICAL);
-        int pad = TuanTubeAdapter.dp(a, 6);
+        int pad = ChuanTubeAdapter.dp(a, 6);
         content.setPadding(0, pad, 0, pad);
         android.widget.ScrollView scroll = new android.widget.ScrollView(a);
         scroll.setVerticalScrollBarEnabled(false);
         // More above or below: the items fade out at that edge instead of being cut by it.
         scroll.setVerticalFadingEdgeEnabled(true);
-        scroll.setFadingEdgeLength(TuanTubeAdapter.dp(a, 40));
+        scroll.setFadingEdgeLength(ChuanTubeAdapter.dp(a, 40));
         scroll.addView(content);
         // The glass (its rim is an overlay) on a frame around the list: on the ScrollView itself the rim
         // scrolled with the items, and a tall menu showed its rounded edge cutting through them.
         android.widget.FrameLayout glass = new android.widget.FrameLayout(a);
         glass.addView(scroll);
-        float corner = TuanTubeAdapter.dp(a, cornerDp);
+        float corner = ChuanTubeAdapter.dp(a, cornerDp);
         glass.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
@@ -409,7 +409,7 @@ public final class TuanTubeSongMenu {
         });
         glass.setClipToOutline(true);
         com.newtube.mobile.ui.common.SheetGlass.frost(glass, a.getWindow(), corner);
-        PopupWindow popup = new PopupWindow(glass, TuanTubeAdapter.dp(a, widthDp), ViewGroup.LayoutParams.WRAP_CONTENT, true) {
+        PopupWindow popup = new PopupWindow(glass, ChuanTubeAdapter.dp(a, widthDp), ViewGroup.LayoutParams.WRAP_CONTENT, true) {
             private boolean mClosing;
 
             /** Shrinks back into where it popped from (place's pivot), then closes. */
@@ -427,7 +427,7 @@ public final class TuanTubeSongMenu {
                         .withEndAction(super::dismiss).start();
             }
         };
-        popup.setElevation(TuanTubeAdapter.dp(a, 12));
+        popup.setElevation(ChuanTubeAdapter.dp(a, 12));
         Haptics.watch(popup);
         return popup;
     }
@@ -446,7 +446,7 @@ public final class TuanTubeSongMenu {
         android.view.WindowInsets insets = decor.getRootWindowInsets();
         int barTop = insets != null ? insets.getSystemWindowInsetTop() : 0;
         int barBottom = insets != null ? insets.getSystemWindowInsetBottom() : 0;
-        int margin = TuanTubeAdapter.dp(a, 12);
+        int margin = ChuanTubeAdapter.dp(a, 12);
         int screenW = decor.getWidth();
         int screenH = decor.getHeight();
         int minY = barTop + margin;
@@ -467,7 +467,7 @@ public final class TuanTubeSongMenu {
             pivotX = at[0] + anchor.getWidth() / 2f - x;
             pivotY = at[1] + anchor.getHeight() / 2f - y;
         } else {
-            x = center ? (screenW - width) / 2 : screenW - width - TuanTubeAdapter.dp(a, 16);
+            x = center ? (screenW - width) / 2 : screenW - width - ChuanTubeAdapter.dp(a, 16);
             y = minY + (maxBottom - minY - height) / 2;
             pivotX = center ? width / 2f : width;
             pivotY = height / 2f;
@@ -491,7 +491,7 @@ public final class TuanTubeSongMenu {
             MobileSnackbar.show(a, R.string.tuantube_rate_sign_in);
             return;
         }
-        TuanTube.run(a, () -> MusicApi.rate(a, item.videoId, action), (ok, error) ->
+        ChuanTube.run(a, () -> MusicApi.rate(a, item.videoId, action), (ok, error) ->
                 MobileSnackbar.show(a, ok != null ? done : R.string.tuantube_rate_failed));
     }
 
@@ -512,7 +512,7 @@ public final class TuanTubeSongMenu {
         LinearLayout content = new LinearLayout(a);
         PopupWindow popup = glassPopup(a, content, 300, 28);
         infoLine(content, R.string.tuantube_info_title, item.title);
-        infoLine(content, R.string.tuantube_info_artist, item.artist != null ? item.artist : TuanTube.artist(item.subtitle));
+        infoLine(content, R.string.tuantube_info_artist, item.artist != null ? item.artist : ChuanTube.artist(item.subtitle));
         infoLine(content, R.string.tuantube_info_album, item.album);
         infoLine(content, R.string.tuantube_info_length, item.duration);
         place(a, popup, null, true);
@@ -522,8 +522,8 @@ public final class TuanTubeSongMenu {
         if (value == null || value.isEmpty()) return;
         android.content.Context c = parent.getContext();
         TextView line = new TextView(c);
-        int h = TuanTubeAdapter.dp(c, 20);
-        int v = TuanTubeAdapter.dp(c, 10);
+        int h = ChuanTubeAdapter.dp(c, 20);
+        int v = ChuanTubeAdapter.dp(c, 10);
         line.setPadding(h, v, h, v);
         android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder(c.getString(label));
         text.setSpan(new android.text.style.ForegroundColorSpan(c.getColor(R.color.mobile_color_on_surface_secondary)),
@@ -548,8 +548,8 @@ public final class TuanTubeSongMenu {
         android.graphics.drawable.Drawable drawable = c.getDrawable(icon).mutate();
         drawable.setTint(c.getColor(R.color.mobile_color_on_surface));
         button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, drawable, null, null);
-        button.setCompoundDrawablePadding(TuanTubeAdapter.dp(c, 6));
-        int v = TuanTubeAdapter.dp(c, 10);
+        button.setCompoundDrawablePadding(ChuanTubeAdapter.dp(c, 6));
+        int v = ChuanTubeAdapter.dp(c, 10);
         button.setPadding(0, v, 0, v);
         android.util.TypedValue ripple = new android.util.TypedValue();
         c.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
@@ -573,9 +573,9 @@ public final class TuanTubeSongMenu {
         android.graphics.drawable.Drawable drawable = c.getDrawable(icon).mutate();
         drawable.setTint(c.getColor(R.color.mobile_color_on_surface));
         row.setCompoundDrawablesRelativeWithIntrinsicBounds(drawable, null, null, null);
-        row.setCompoundDrawablePadding(TuanTubeAdapter.dp(c, 20));
-        int h = TuanTubeAdapter.dp(c, 22);
-        int v = TuanTubeAdapter.dp(c, 10);
+        row.setCompoundDrawablePadding(ChuanTubeAdapter.dp(c, 20));
+        int h = ChuanTubeAdapter.dp(c, 22);
+        int v = ChuanTubeAdapter.dp(c, 10);
         row.setPadding(h, v, h, v);
         android.util.TypedValue ripple = new android.util.TypedValue();
         c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
@@ -605,9 +605,9 @@ public final class TuanTubeSongMenu {
         View line = new View(a);
         line.setBackgroundColor(a.getColor(R.color.mobile_color_divider));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, TuanTubeAdapter.dp(a, 1) / 2));
-        params.setMargins(TuanTubeAdapter.dp(a, 20), TuanTubeAdapter.dp(a, 4), TuanTubeAdapter.dp(a, 20),
-                TuanTubeAdapter.dp(a, 4));
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, ChuanTubeAdapter.dp(a, 1) / 2));
+        params.setMargins(ChuanTubeAdapter.dp(a, 20), ChuanTubeAdapter.dp(a, 4), ChuanTubeAdapter.dp(a, 20),
+                ChuanTubeAdapter.dp(a, 4));
         line.setLayoutParams(params);
         return line;
     }

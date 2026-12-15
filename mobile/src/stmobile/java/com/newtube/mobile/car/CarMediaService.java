@@ -51,15 +51,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 
 /**
- * TUANTOBE(android auto, issue #253): TuanTube in the car, as sound only. Android Auto browses
- * TuanTube's Home, Library, Liked music and the songs downloaded from TuanTube, and plays them on
+ * TUANTOBE(android auto, issue #253): ChuanTube in the car, as sound only. Android Auto browses
+ * ChuanTube's Home, Library, Liked music and the songs downloaded from ChuanTube, and plays them on
  * this service's own player: the phone's player, screens and media session never take part (when
  * the car starts a song, the phone's video pauses on its own, losing audio focus). No video ever
  * shows on the car's screen.
  *
  * <p>Media ids: {@code b|<browseId>|<params>} is a YouTube Music page, {@code <parentId>#<videoId>}
  * a song in that page (so a tap queues the page's songs from there), {@code dl} the downloads,
- * {@code mix} Made for you, {@code rec} Recents (TuanTube's History), {@code r|<videoId>} a song's radio.
+ * {@code mix} Made for you, {@code rec} Recents (ChuanTube's History), {@code r|<videoId>} a song's radio.
  */
 public final class CarMediaService extends MediaLibraryService {
     private static final String ROOT = "root";
@@ -67,7 +67,7 @@ public final class CarMediaService extends MediaLibraryService {
     private static final String DOWNLOADS = "dl";
     private static final String MIXES = "mix";
     private static final String RECENTS = "rec";
-    /** The queue carried over from the phone's TuanTube. */
+    /** The queue carried over from the phone's ChuanTube. */
     private static final String PHONE = "phone";
     /** The service while a car (Android Auto, or the car's own screen) is connected to it. */
     @Nullable private static volatile CarMediaService sConnected;
@@ -86,9 +86,9 @@ public final class CarMediaService extends MediaLibraryService {
     private static final String LYRICS = "tuantube.car.LYRICS";
     private static final String START_RADIO = "tuantube.car.RADIO";
     private static final String CLOSE = "tuantube.car.CLOSE";
-    /** Words a spoken request wraps around what to play ("play my liked songs on TuanTube"). */
+    /** Words a spoken request wraps around what to play ("play my liked songs on ChuanTube"). */
     private static final Set<String> FILLER = new HashSet<>(Arrays.asList(
-            "play", "shuffle", "my", "some", "the", "on", "in", "from", "tuantube", "mee", "tune", "please",
+            "play", "shuffle", "my", "some", "the", "on", "in", "from", "chuantube", "tuantube", "mee", "tune", "please",
             "songs", "song", "music", "tracks", "playlist"));
 
     private final ListeningExecutorService mWork = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor());
@@ -308,7 +308,7 @@ public final class CarMediaService extends MediaLibraryService {
             style.putBoolean("android.media.browse.CONTENT_STYLE_SUPPORTED", true);
             style.putInt("android.media.browse.CONTENT_STYLE_BROWSABLE_HINT", 2); // grid
             style.putInt("android.media.browse.CONTENT_STYLE_PLAYABLE_HINT", 1); // list
-            return Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, "TuanTube"),
+            return Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, "ChuanTube"),
                     new LibraryParams.Builder().setExtras(style).build()));
         }
 
@@ -435,7 +435,7 @@ public final class CarMediaService extends MediaLibraryService {
     }
 
     /**
-     * "Hey Google, play ... on TuanTube": my liked songs, my downloads, my recents, my mix, a song's or
+     * "Hey Google, play ... on ChuanTube": my liked songs, my downloads, my recents, my mix, a song's or
      * an artist's radio, or else what a search finds. "Shuffle ..." shuffles it. Blocking.
      */
     private MediaSession.MediaItemsWithStartPosition voice(String spoken) throws Exception {
@@ -658,7 +658,7 @@ public final class CarMediaService extends MediaLibraryService {
             return;
         }
         MediaItem item = player.getCurrentMediaItem();
-        if (item != null) { // into TuanTube's History, so Recents (and the phone's History) has it
+        if (item != null) { // into ChuanTube's History, so Recents (and the phone's History) has it
             CharSequence title = item.mediaMetadata.title;
             CharSequence artist = item.mediaMetadata.artist;
             CarMusic.remember(this, videoId, title != null ? title.toString() : null,
@@ -735,13 +735,13 @@ public final class CarMediaService extends MediaLibraryService {
         });
     }
 
-    /** Whether a car is connected: the phone's cast sheet then offers it for TuanTube's song. */
+    /** Whether a car is connected: the phone's cast sheet then offers it for ChuanTube's song. */
     public static boolean carConnected() {
         return sConnected != null;
     }
 
     /**
-     * Main thread, the user's pick in the cast sheet: the car carries on with what TuanTube plays on
+     * Main thread, the user's pick in the cast sheet: the car carries on with what ChuanTube plays on
      * the phone, the same song from the same moment, then its Up next, and the phone's player pauses.
      * False when no car is connected or the phone plays no song.
      */
@@ -915,7 +915,7 @@ public final class CarMediaService extends MediaLibraryService {
         return url != null && url.startsWith("https://") ? CarArtProvider.uri(this, url) : null;
     }
 
-    /** The web link a row's art was made from (see {@link #art}), for TuanTube's History. */
+    /** The web link a row's art was made from (see {@link #art}), for ChuanTube's History. */
     @Nullable
     private static String webArt(@Nullable Uri art) {
         return art != null && "content".equals(art.getScheme()) && art.getPathSegments().size() == 1

@@ -191,7 +191,7 @@ public final class SettingsPages {
                 context.getString(R.string.mobile_settings_advanced_summary), ADVANCED));
         rows.add(SettingsRow.page(R.drawable.ic_settings_about, context.getString(R.string.mobile_settings_about),
                 versionLine(context), ABOUT));
-        // Install on TV lives in About. TUANTUBE: the foot of the page switches to TuanTube.
+        // Install on TV lives in About. TUANTUBE: the foot of the page switches to ChuanTube.
         for (SettingsRow row : rows) { // the top list stays minimal: names only, what is inside shows on the page
             row.summary = null;
         }
@@ -201,9 +201,9 @@ public final class SettingsPages {
                 c = ((android.content.ContextWrapper) c).getBaseContext();
             }
             android.app.Activity activity = (android.app.Activity) c;
-            return com.newtube.mobile.ui.tuantube.TuanTube.switchLink(activity,
+            return com.newtube.mobile.ui.tuantube.ChuanTube.switchLink(activity,
                     activity.getString(R.string.tuantube_link_tuantube),
-                    v -> com.newtube.mobile.ui.tuantube.TuanTube.open(activity));
+                    v -> com.newtube.mobile.ui.tuantube.ChuanTube.open(activity));
         }));
 
         return new Page(context.getString(R.string.header_settings), rows);
@@ -292,11 +292,11 @@ public final class SettingsPages {
             if (Build.VERSION.SDK_INT >= 26 && page instanceof SettingsPageFragment) {
                 ((SettingsPageFragment) page).openPage(TV_INSTALL);
             } else {
-                Utils.openLinkExt(context, "https://github.com/atuannguyen189-it/Tuantube89");
+                Utils.openLinkExt(context, "https://github.com/quocchuan/ChuanTube");
             }
         });
         card.findViewById(R.id.about_tv_repo).setOnClickListener(v ->
-                Utils.openLinkExt(context, "https://github.com/atuannguyen189-it/Tuantube89"));
+                Utils.openLinkExt(context, "https://github.com/quocchuan/ChuanTube"));
         TiltParallax.attach((android.view.ViewGroup) card, 0.6f, card.findViewById(R.id.about_tv_shot));
         return card;
     }
@@ -316,8 +316,8 @@ public final class SettingsPages {
         android.view.View card = android.view.LayoutInflater.from(context)
                 .inflate(R.layout.item_mobile_about_header, parent, false);
         android.view.View.OnClickListener profile = v -> Utils.openLinkExt(context, context.getString(R.string.mobile_about_dev_url));
-        // TuanTube: show the developer's current GitHub photo (no cache) instead of the bundled one
-        com.bumptech.glide.Glide.with(context).load("https://github.com/atuannguyen189-it.png?size=256")
+        // ChuanTube: show the developer's current GitHub photo (no cache) instead of the bundled one
+        com.bumptech.glide.Glide.with(context).load("https://github.com/quocchuan.png?size=256")
                 .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.NONE).skipMemoryCache(true)
                 .circleCrop().into((android.widget.ImageView) card.findViewById(R.id.about_avatar));
         for (int id : new int[] {R.id.about_avatar, R.id.about_name, R.id.about_handle}) {
@@ -325,7 +325,7 @@ public final class SettingsPages {
         }
         card.findViewById(R.id.about_avatar).setContentDescription(context.getString(R.string.mobile_about_made_by,
                 context.getString(R.string.mobile_about_dev_name)));
-        card.findViewById(R.id.about_coffee).setVisibility(android.view.View.GONE); // TuanTube: donate pill hidden
+        card.findViewById(R.id.about_coffee).setVisibility(android.view.View.GONE); // ChuanTube: donate pill hidden
         card.findViewById(R.id.about_star).setOnClickListener(v -> AboutShareRows.star(context));
         card.findViewById(R.id.about_share).setOnClickListener(v -> AboutShareRows.share(context));
         card.findViewById(R.id.about_log).setOnClickListener(v -> DiagnosticLog.share(context));

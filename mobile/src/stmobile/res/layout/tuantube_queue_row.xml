@@ -69,7 +69,7 @@
     </LinearLayout>
 
     <view
-        class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$EqBars"
+        class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$EqBars"
         android:id="@+id/tuantube_queue_bars"
         android:layout_width="30dp"
         android:layout_height="32dp"

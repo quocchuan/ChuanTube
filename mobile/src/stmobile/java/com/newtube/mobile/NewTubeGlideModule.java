@@ -28,7 +28,7 @@ public final class NewTubeGlideModule extends AppGlideModule {
      * CPU count (4 on any current phone), so a feed fling or a freshly opened watch page can hold
      * four concurrent HTTP fetches against googleusercontent while /player and the first media
      * chunks are still in flight - on a narrow link the thumbnails simply win. It was two threads,
-     * but TuanTube's Home (a dozen shelves of covers) filled in too slowly with two, so it is four
+     * but ChuanTube's Home (a dozen shelves of covers) filled in too slowly with two, so it is four
      * again, the CPU count.
      */
     private static final int SOURCE_THREADS = 4;
@@ -43,7 +43,7 @@ public final class NewTubeGlideModule extends AppGlideModule {
     /**
      * TUANTUBE(covers): images over their own OkHttp client, not HttpURLConnection. That one is HTTP/1.1,
      * so every image host got up to four TLS connections and covers queued four at a time behind
-     * Glide's threads: a cold TuanTube Home showed its first ten covers together after ~0.9 s although
+     * Glide's threads: a cold ChuanTube Home showed its first ten covers together after ~0.9 s although
      * one fetch takes ~0.2 s. OkHttp speaks HTTP/2 (one connection per host, every cover on it at
      * once) and fetches asynchronously, so the source threads only decode. Its own client: the shared
      * InnerTube one carries interceptors that images must not get.

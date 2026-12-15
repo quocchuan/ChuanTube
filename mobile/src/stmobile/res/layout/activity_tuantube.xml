@@ -23,7 +23,7 @@
             android:background="@color/mobile_color_background">
 
             <view
-                class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$FadeImage"
+                class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$FadeImage"
                 android:id="@+id/tuantube_backdrop"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -192,7 +192,7 @@
 
         </com.newtube.mobile.ui.common.GlassView>
 
-        <!-- Home's brand pill, Tuantobe's own (mobile_brand_glass): TuanTube's heart and name on
+        <!-- Home's brand pill, Tuantobe's own (mobile_brand_glass): ChuanTube's heart and name on
              glass; a tap goes back to Tuantobe. -->
         <com.newtube.mobile.ui.common.GlassView
             android:id="@+id/tuantube_brand"
@@ -343,7 +343,7 @@
     </LinearLayout>
 
     <!-- Home's chips (All, Podcasts, Relax...), pinned under the top row as Tuantobe Home's tabs:
-         the shelves scroll under them. Placed and shown by TuanTubeActivity.syncTopChips. -->
+         the shelves scroll under them. Placed and shown by ChuanTubeActivity.syncTopChips. -->
     <FrameLayout
         android:id="@+id/tuantube_top_chips"
         android:layout_width="match_parent"
@@ -352,7 +352,7 @@
         android:visibility="gone" />
 
     <!-- "Tap the icon to switch to Tuantobe" under Home's brand pill, Tuantobe Home's twin
-         (mobile_tuantube_hint); placed by TuanTube.showSwitchHint. -->
+         (mobile_tuantube_hint); placed by ChuanTube.showSwitchHint. -->
     <com.newtube.mobile.ui.common.GlassView
         android:id="@+id/tuantube_tuantobe_hint"
         android:layout_width="wrap_content"
@@ -434,8 +434,8 @@
 
     </com.newtube.mobile.ui.common.GlassView>
 
-    <!-- A song playing: TuanTube's mini player, a glass pill above the bar. Scrolling down folds the
-         bar into the open tab's circle and Search's, the pill between them (TuanTubeMiniPill). -->
+    <!-- A song playing: ChuanTube's mini player, a glass pill above the bar. Scrolling down folds the
+         bar into the open tab's circle and Search's, the pill between them (ChuanTubeMiniPill). -->
     <com.newtube.mobile.ui.common.GlassView
         android:id="@+id/tuantube_mini_tab"
         android:layout_width="56dp"

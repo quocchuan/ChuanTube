@@ -527,18 +527,18 @@ public class Media3PlayerInitializer {
         protected androidx.media3.exoplayer.audio.AudioSink buildAudioSink(Context context,
                 boolean enableFloatOutput, boolean enableAudioOutputPlaybackParams) {
             // TUANTUBE: wrapped to ask a USB DAC for bit-perfect output of each song's format
-            return com.newtube.mobile.ui.tuantube.TuanTubeBitPerfect.wrap(context,
+            return com.newtube.mobile.ui.tuantube.ChuanTubeBitPerfect.wrap(context,
                     new androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                     .setAudioProcessors(new androidx.media3.common.audio.AudioProcessor[] {
                             HeadphoneEq.processor(context),
-                            // TUANTUBE(issue #281): Karaoke, TuanTube songs only
-                            com.newtube.mobile.ui.tuantube.TuanTubeKaraoke.processor(context),
-                            // TUANTUBE: its own equalizer, only on TuanTube songs (untouched copy otherwise)
-                            com.newtube.mobile.ui.tuantube.TuanTubeEq.processor(context),
-                            // TUANTUBE(issue #262): Spatial sound, after the equalizer, TuanTube songs only
-                            com.newtube.mobile.ui.tuantube.TuanTubeSpatial.processor(context),
+                            // TUANTUBE(issue #281): Karaoke, ChuanTube songs only
+                            com.newtube.mobile.ui.tuantube.ChuanTubeKaraoke.processor(context),
+                            // TUANTUBE: its own equalizer, only on ChuanTube songs (untouched copy otherwise)
+                            com.newtube.mobile.ui.tuantube.ChuanTubeEq.processor(context),
+                            // TUANTUBE(issue #262): Spatial sound, after the equalizer, ChuanTube songs only
+                            com.newtube.mobile.ui.tuantube.ChuanTubeSpatial.processor(context),
                             mBassSwap.processor()}) // TUANTUBE(automix)
                     .build());
         }
@@ -577,7 +577,7 @@ public class Media3PlayerInitializer {
 
     /**
      * TUANTUBE(crossfade): a second, sound-only player for a song's last seconds while the next one
-     * starts. The same audio chain as the main player (headphone correction, TuanTube's equalizer and
+     * starts. The same audio chain as the main player (headphone correction, ChuanTube's equalizer and
      * Spatial sound), no video or text, never takes audio focus, and the same bitrate ceiling.
      */
     public static ExoPlayer createTailPlayer(Context context, int maxAudioBitrate, BassSwap bassSwap) {

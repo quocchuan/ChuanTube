@@ -239,7 +239,7 @@ public final class MobileMiniPlayerController {
         finishClose(); // a card closing when this runs is closed, not brought back
         MiniPlayerBridge.clearPendingCardFold(mCardFold);
         ExoPlayer player = MiniPlayerBridge.getPlayer();
-        if (player == null || !MiniPlayerBridge.claim(false)) { // TUANTUBE: a song stays in TuanTube
+        if (player == null || !MiniPlayerBridge.claim(false)) { // TUANTUBE: a song stays in ChuanTube
             hide();
             return;
         }

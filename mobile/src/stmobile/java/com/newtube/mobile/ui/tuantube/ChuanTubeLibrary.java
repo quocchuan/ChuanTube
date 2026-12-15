@@ -31,14 +31,14 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
- * TuanTube's library on this phone, no account needed: playlists made here (or imported from Spotify)
+ * ChuanTube's library on this phone, no account needed: playlists made here (or imported from Spotify)
  * and albums and playlists saved from YouTube Music, any of them pinned to the front. Kept as one JSON
- * value in TuanTube's prefs, and exported or imported whole as a file.
+ * value in ChuanTube's prefs, and exported or imported whole as a file.
  *
  * <p>ponytail: one JSON string, rewritten on every change; fine to a few thousand songs. A database
  * when libraries grow past that.
  */
-public final class TuanTubeLibrary {
+public final class ChuanTubeLibrary {
     /** A playlist made on the phone: {@code tuantube:local:<id>} as its browse id. */
     static final String PLAYLIST = "tuantube:local:";
     /** The Library's New playlist card. */
@@ -47,18 +47,18 @@ public final class TuanTubeLibrary {
     private static final ExecutorService IMPORTS = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
-    /** TuanTube's screen, told when the library changed (its Library and an open phone playlist reload). */
+    /** ChuanTube's screen, told when the library changed (its Library and an open phone playlist reload). */
     @Nullable
     static Runnable sChanged;
 
-    private TuanTubeLibrary() {
+    private ChuanTubeLibrary() {
     }
 
     // ------------------------------------------------------------------------------ store
 
     private static synchronized JSONObject load(Context c) {
         try {
-            JSONObject o = new JSONObject(TuanTube.prefs(c).getString(KEY, "{}"));
+            JSONObject o = new JSONObject(ChuanTube.prefs(c).getString(KEY, "{}"));
             if (o.optJSONArray("playlists") == null) o.put("playlists", new JSONArray());
             if (o.optJSONArray("saved") == null) o.put("saved", new JSONArray());
             return o;
@@ -68,7 +68,7 @@ public final class TuanTubeLibrary {
     }
 
     private static synchronized void store(Context c, JSONObject library) {
-        TuanTube.prefs(c).edit().putString(KEY, library.toString()).apply();
+        ChuanTube.prefs(c).edit().putString(KEY, library.toString()).apply();
         Runnable changed = sChanged;
         if (changed != null) MAIN.post(changed);
     }
@@ -127,7 +127,7 @@ public final class TuanTubeLibrary {
             for (MusicApi.Item song : songs) {
                 if (song.videoId == null || !have.add(song.videoId)) continue;
                 list.put(new JSONObject().put("v", song.videoId).put("t", song.title)
-                        .put("a", song.artist != null ? song.artist : TuanTube.artist(song.subtitle)).put("art", song.art));
+                        .put("a", song.artist != null ? song.artist : ChuanTube.artist(song.subtitle)).put("art", song.art));
                 added++;
             }
             p.put("songs", list);
@@ -294,7 +294,7 @@ public final class TuanTubeLibrary {
             for (int n; (n = in.read(buffer)) > 0 && bytes.size() < 20 * 1024 * 1024; ) bytes.write(buffer, 0, n);
         }
         JSONObject theirs = new JSONObject(bytes.toString("UTF-8"));
-        if (theirs.optInt("tuantube_library") != 1) throw new JSONException("not a TuanTube library");
+        if (theirs.optInt("tuantube_library") != 1) throw new JSONException("not a ChuanTube library");
         JSONObject library = load(c);
         int[] counts = new int[2];
         JSONArray playlists = theirs.optJSONArray("playlists");
@@ -323,10 +323,10 @@ public final class TuanTubeLibrary {
      */
     static void addSheet(Activity a, MusicApi.Item song) {
         LinearLayout content = new LinearLayout(a);
-        PopupWindow popup = TuanTubeSongMenu.glassPopup(a, content, 264, 28);
+        PopupWindow popup = ChuanTubeSongMenu.glassPopup(a, content, 264, 28);
         List<MusicApi.Item> one = new ArrayList<>();
         one.add(song);
-        TuanTubeSongMenu.row(content, R.drawable.ic_mobile_add, a.getString(R.string.tuantube_new_playlist), null, () -> {
+        ChuanTubeSongMenu.row(content, R.drawable.ic_mobile_add, a.getString(R.string.tuantube_new_playlist), null, () -> {
             popup.dismiss();
             askName(a, null, name -> {
                 String id = create(a, name);
@@ -336,20 +336,20 @@ public final class TuanTubeLibrary {
         });
         for (MusicApi.Item card : shelf(a).items) {
             if (!isPlaylist(card.browseId)) continue;
-            TuanTubeSongMenu.row(content, R.drawable.ic_player_queue, card.title, card.subtitle, () -> {
+            ChuanTubeSongMenu.row(content, R.drawable.ic_player_queue, card.title, card.subtitle, () -> {
                 popup.dismiss();
                 MobileSnackbar.show(a, a.getString(add(a, card.browseId, one) > 0
                         ? R.string.tuantube_added_to : R.string.tuantube_already_in, card.title));
             });
         }
         if (MusicApi.signedIn(a)) {
-            content.addView(TuanTubeSongMenu.divider(a));
-            TuanTubeSongMenu.row(content, R.drawable.ic_player_playlist_add, a.getString(R.string.tuantube_youtube_playlist), null, () -> {
+            content.addView(ChuanTubeSongMenu.divider(a));
+            ChuanTubeSongMenu.row(content, R.drawable.ic_player_playlist_add, a.getString(R.string.tuantube_youtube_playlist), null, () -> {
                 popup.dismiss();
-                com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil.showAddToPlaylistDialog(a, TuanTube.video(song), null);
+                com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil.showAddToPlaylistDialog(a, ChuanTube.video(song), null);
             });
         }
-        TuanTubeSongMenu.place(a, popup, null, true);
+        ChuanTubeSongMenu.place(a, popup, null, true);
     }
 
     /** A phone card's long press: pin, rename (a playlist made here), delete or take off the phone. */
@@ -357,24 +357,24 @@ public final class TuanTubeLibrary {
         String id = card.browseId;
         if (id == null || NEW.equals(id)) return;
         LinearLayout content = new LinearLayout(a);
-        PopupWindow popup = TuanTubeSongMenu.glassPopup(a, content, 250, 28);
+        PopupWindow popup = ChuanTubeSongMenu.glassPopup(a, content, 250, 28);
         boolean pinned = isPinned(a, id);
-        TuanTubeSongMenu.row(content, R.drawable.ic_menu_pin, a.getString(pinned ? R.string.tuantube_unpin : R.string.tuantube_pin), null, () -> {
+        ChuanTubeSongMenu.row(content, R.drawable.ic_menu_pin, a.getString(pinned ? R.string.tuantube_unpin : R.string.tuantube_pin), null, () -> {
             popup.dismiss();
             setPinned(a, id, !pinned);
         });
         if (isPlaylist(id)) {
-            TuanTubeSongMenu.row(content, R.drawable.ic_menu_edit, a.getString(R.string.tuantube_rename), null, () -> {
+            ChuanTubeSongMenu.row(content, R.drawable.ic_menu_edit, a.getString(R.string.tuantube_rename), null, () -> {
                 popup.dismiss();
                 askName(a, card.title, name -> rename(a, id, name));
             });
         }
-        TuanTubeSongMenu.row(content, R.drawable.ic_tuantube_delete, a.getString(isPlaylist(id)
+        ChuanTubeSongMenu.row(content, R.drawable.ic_tuantube_delete, a.getString(isPlaylist(id)
                 ? R.string.tuantube_delete_playlist : R.string.tuantube_unsave_phone), null, () -> {
             popup.dismiss();
             delete(a, id);
         });
-        TuanTubeSongMenu.place(a, popup, anchor, false);
+        ChuanTubeSongMenu.place(a, popup, anchor, false);
     }
 
     /** The playlist name box: {@code done} with a name that is not blank. */
@@ -383,12 +383,12 @@ public final class TuanTubeLibrary {
         field.setSingleLine(true);
         field.setHint(R.string.tuantube_playlist_name);
         if (current != null) field.setText(current);
-        int pad = TuanTubeAdapter.dp(a, 20);
+        int pad = ChuanTubeAdapter.dp(a, 20);
         LinearLayout box = new LinearLayout(a);
-        box.setPadding(pad, TuanTubeAdapter.dp(a, 8), pad, 0);
+        box.setPadding(pad, ChuanTubeAdapter.dp(a, 8), pad, 0);
         box.addView(field, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout content = new LinearLayout(a);
-        PopupWindow popup = TuanTubeSongMenu.glassPrompt(a, content,
+        PopupWindow popup = ChuanTubeSongMenu.glassPrompt(a, content,
                 a.getString(current == null ? R.string.tuantube_new_playlist : R.string.tuantube_rename), null, android.R.string.cancel);
         content.addView(box, 2); // under the title and the (hidden) message, above the buttons
         android.widget.TextView create = content.findViewById(android.R.id.button1);
@@ -396,10 +396,10 @@ public final class TuanTubeLibrary {
         create.setVisibility(View.VISIBLE);
         create.setOnClickListener(v -> {
             String name = field.getText().toString().trim();
-            if (!name.isEmpty()) TuanTubeSongMenu.dismissPrompt(popup, () -> done.accept(name));
+            if (!name.isEmpty()) ChuanTubeSongMenu.dismissPrompt(popup, () -> done.accept(name));
         });
         popup.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-        TuanTubeSongMenu.place(a, popup, null, true);
+        ChuanTubeSongMenu.place(a, popup, null, true);
         field.requestFocus();
     }
 
@@ -411,14 +411,14 @@ public final class TuanTubeLibrary {
      * are added to the same playlist.
      */
     static void importSpotify(Activity a) {
-        if (!TuanTubeSpotify.signedIn()) {
-            TuanTubeSpotify.signIn(a, () -> {
-                if (TuanTubeSpotify.signedIn()) importSpotify(a);
+        if (!ChuanTubeSpotify.signedIn()) {
+            ChuanTubeSpotify.signIn(a, () -> {
+                if (ChuanTubeSpotify.signedIn()) importSpotify(a);
             });
             return;
         }
         Toast.makeText(a, R.string.tuantube_spotify_loading, Toast.LENGTH_SHORT).show();
-        TuanTube.run(a, () -> TuanTubeSpotify.playlists(a), (lists, error) -> {
+        ChuanTube.run(a, () -> ChuanTubeSpotify.playlists(a), (lists, error) -> {
             if (lists == null || lists.isEmpty()) {
                 Toast.makeText(a, lists == null ? R.string.tuantube_spotify_import_failed : R.string.tuantube_spotify_none,
                         Toast.LENGTH_LONG).show();
@@ -427,21 +427,21 @@ public final class TuanTubeLibrary {
             String[] names = new String[lists.size()];
             boolean[] picked = new boolean[lists.size()];
             for (int i = 0; i < names.length; i++) {
-                TuanTubeSpotify.Playlist p = lists.get(i);
+                ChuanTubeSpotify.Playlist p = lists.get(i);
                 names[i] = p.name + " (" + a.getResources().getQuantityString(R.plurals.tuantube_playlist_count, p.count, p.count) + ")";
             }
             new MaterialAlertDialogBuilder(a, R.style.MobileAlertDialog_GlassCheck)
                     .setTitle(R.string.tuantube_spotify_import)
                     .setMultiChoiceItems(names, picked, (d, which, on) -> picked[which] = on)
                     .setPositiveButton(R.string.tuantube_import_action, (d, w) -> {
-                        List<TuanTubeSpotify.Playlist> chosen = new ArrayList<>();
+                        List<ChuanTubeSpotify.Playlist> chosen = new ArrayList<>();
                         for (int i = 0; i < picked.length; i++) if (picked[i]) chosen.add(lists.get(i));
                         if (chosen.isEmpty()) return;
                         Toast.makeText(a, a.getResources().getQuantityString(R.plurals.tuantube_spotify_importing,
                                 chosen.size(), chosen.size()), Toast.LENGTH_LONG).show();
                         Context app = a.getApplicationContext();
                         IMPORTS.execute(() -> {
-                            for (TuanTubeSpotify.Playlist p : chosen) importOne(app, p);
+                            for (ChuanTubeSpotify.Playlist p : chosen) importOne(app, p);
                         });
                     })
                     .setNegativeButton(android.R.string.cancel, null)
@@ -450,12 +450,12 @@ public final class TuanTubeLibrary {
     }
 
     /** One Spotify playlist into its phone playlist; a toast with how many songs were found. */
-    private static void importOne(Context app, TuanTubeSpotify.Playlist from) {
+    private static void importOne(Context app, ChuanTubeSpotify.Playlist from) {
         String message;
         try {
-            List<TuanTubeSpotify.Track> tracks = TuanTubeSpotify.tracks(app, from.id);
+            List<ChuanTubeSpotify.Track> tracks = ChuanTubeSpotify.tracks(app, from.id);
             List<MusicApi.Item> found = new ArrayList<>();
-            for (TuanTubeSpotify.Track t : tracks) {
+            for (ChuanTubeSpotify.Track t : tracks) {
                 try {
                     MusicApi.Item song = MusicApi.findSong(app, t.title, t.artists, t.durationMs);
                     if (song != null) found.add(song);
@@ -474,7 +474,7 @@ public final class TuanTubeLibrary {
     }
 
     /** The phone playlist a Spotify playlist was imported into before, else a new one by its name. */
-    private static synchronized String spotifyPlaylist(Context c, TuanTubeSpotify.Playlist from) throws JSONException {
+    private static synchronized String spotifyPlaylist(Context c, ChuanTubeSpotify.Playlist from) throws JSONException {
         JSONObject library = load(c);
         JSONArray all = library.getJSONArray("playlists");
         for (int i = 0; i < all.length(); i++) {

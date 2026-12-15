@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * YkAI Model processes its first chunk. The song then plays with vocals removed while
  * the worker stays ahead of playback. If the phone falls behind, that part plays with vocals.
  */
-public final class TuanTubeKaraoke {
+public final class ChuanTubeKaraoke {
     private static volatile boolean sOn;
     private static volatile int sEnableGeneration;
     private static int sPreparingProcessors;
@@ -27,7 +27,7 @@ public final class TuanTubeKaraoke {
     private static LoadedModel sLoaded;
     private static final CopyOnWriteArrayList<Runnable> sStateListeners = new CopyOnWriteArrayList<>();
 
-    private TuanTubeKaraoke() {
+    private ChuanTubeKaraoke() {
     }
 
     public static boolean isOn() {
@@ -76,7 +76,7 @@ public final class TuanTubeKaraoke {
 
     @Nullable
     private static synchronized LoadedModel bind(Processor processor, @Nullable LoadedModel reusable) {
-        if (!sOn || !TuanTubeEq.isPlaying() || sLoaded == null) return null;
+        if (!sOn || !ChuanTubeEq.isPlaying() || sLoaded == null) return null;
         if (sLoaded != reusable) sLoaded.workers++;
         processor.mEnableGeneration = sEnableGeneration;
         return sLoaded;
@@ -136,7 +136,7 @@ public final class TuanTubeKaraoke {
         private void setPreparing(boolean preparing) {
             if (mPreparing == preparing) return;
             mPreparing = preparing;
-            synchronized (TuanTubeKaraoke.class) {
+            synchronized (ChuanTubeKaraoke.class) {
                 boolean wasPreparing = isPreparing();
                 sPreparingProcessors += preparing ? 1 : -1;
                 if (wasPreparing != isPreparing()) postStateChange();
@@ -153,7 +153,7 @@ public final class TuanTubeKaraoke {
         }
 
         private void updateMode(boolean hasInput) {
-            if (sOn && TuanTubeEq.isPlaying()) {
+            if (sOn && ChuanTubeEq.isPlaying()) {
                 if (mSeparating && mEnableGeneration == sEnableGeneration) return;
                 if ((hasInput || mEngine != null) && startEngine(false)) return;
             }
@@ -180,7 +180,7 @@ public final class TuanTubeKaraoke {
                 KaraokeEngine replacement;
                 try {
                     replacement = mEngineFactory.create(next.model, rate, 0,
-                            error -> Log.e("TuanTubeKaraoke", "Vocal removal failed", error));
+                            error -> Log.e("ChuanTubeKaraoke", "Vocal removal failed", error));
                 } catch (RuntimeException | Error e) {
                     workerStopped(next);
                     throw e;

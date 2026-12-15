@@ -18,12 +18,12 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.browse.NavBloom;
 
 /**
- * Tuantobe's floating glass tab bar as one piece, for screens other than the main one (TuanTube):
+ * Tuantobe's floating glass tab bar as one piece, for screens other than the main one (ChuanTube):
  * the system-inset fix, the glow (NavBloom), the tab-names setting, OG Mode docking, the liquid
  * lens a switch glides (NavLens) or the nudge without it, and a finger dragged along the bar.
  * Same constants and motion as MobileBrowseActivity's bar.
  * ponytail: MobileBrowseActivity still runs its own copy (Shorts, Search button and the held-tab
- * hint are woven into it); move it onto this class once TuanTube's bar has been lived with.
+ * hint are woven into it); move it onto this class once ChuanTube's bar has been lived with.
  */
 public final class GlassNavBar {
     public interface Listener {

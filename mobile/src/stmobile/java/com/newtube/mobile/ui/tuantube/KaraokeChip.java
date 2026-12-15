@@ -30,7 +30,7 @@ public final class KaraokeChip extends LinearLayout {
         progress = findViewById(R.id.karaoke_chip_progress);
         int ink = label.getCurrentTextColor();
         GradientDrawable pill = new GradientDrawable();
-        pill.setCornerRadius(TuanTubeAdapter.dp(getContext(), 22));
+        pill.setCornerRadius(ChuanTubeAdapter.dp(getContext(), 22));
         pill.setColor(ColorUtils.setAlphaComponent(ink, 46));
         pill.setStroke(1, ColorUtils.setAlphaComponent(ink, 89));
         setBackground(pill);
@@ -39,22 +39,22 @@ public final class KaraokeChip extends LinearLayout {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        TuanTubeKaraoke.addStateListener(listener);
+        ChuanTubeKaraoke.addStateListener(listener);
         refresh();
     }
 
     @Override
     protected void onDetachedFromWindow() {
-        TuanTubeKaraoke.removeStateListener(listener);
+        ChuanTubeKaraoke.removeStateListener(listener);
         super.onDetachedFromWindow();
     }
 
     private void refresh() {
-        boolean preparing = TuanTubeKaraoke.isPreparing();
+        boolean preparing = ChuanTubeKaraoke.isPreparing();
         mic.setVisibility(preparing ? GONE : VISIBLE);
         progress.setVisibility(preparing ? VISIBLE : GONE);
         label.setText(preparing ? R.string.tuantube_karaoke_preparing : R.string.tuantube_karaoke);
-        setVisibility(TuanTubeKaraoke.isOn() ? VISIBLE : GONE);
+        setVisibility(ChuanTubeKaraoke.isOn() ? VISIBLE : GONE);
     }
 
     int contentWidth() {

@@ -27,13 +27,13 @@ final class BrowseTopBar {
         mMark = activity.findViewById(R.id.mobile_brand_mark);
         syncMark(activity);
         mBack.setOnClickListener(v -> onBack.run());
-        // TUANTUBE: on a tab the brand pill opens TuanTube; on a sub-screen it goes back.
+        // TUANTUBE: on a tab the brand pill opens ChuanTube; on a sub-screen it goes back.
         activity.findViewById(R.id.mobile_brand_glass).setOnClickListener(v -> {
             if (mBack.getVisibility() == View.VISIBLE) {
                 onBack.run();
             } else {
                 com.newtube.mobile.ui.common.Motion.nudge(v);
-                com.newtube.mobile.ui.tuantube.TuanTube.open(activity);
+                com.newtube.mobile.ui.tuantube.ChuanTube.open(activity);
             }
         });
         // TUANTOBE(greeting): held, on a tab or a sub-screen, it greets with three shortcuts.

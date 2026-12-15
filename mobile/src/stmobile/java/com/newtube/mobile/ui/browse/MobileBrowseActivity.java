@@ -880,7 +880,7 @@ public class MobileBrowseActivity extends MobileActivity
     private void syncMiniPlayer() {
         finishMiniClose(); // a card closing when this runs is closed, not brought back
         ExoPlayer player = MiniPlayerBridge.getPlayer();
-        if (player == null || !MiniPlayerBridge.claim(false)) { // TUANTUBE: a song stays in TuanTube
+        if (player == null || !MiniPlayerBridge.claim(false)) { // TUANTUBE: a song stays in ChuanTube
             hideMiniPlayer();
             return;
         }
@@ -2402,17 +2402,17 @@ public class MobileBrowseActivity extends MobileActivity
                 && mBottomNav.getMenu().findItem(toMenuItemId(mCurrentSectionId)) == null;
         mTopBar.show(subScreen, mYouShowing ? getString(R.string.mobile_nav_you) : getCurrentSectionTitle());
         updateChipRow();
-        syncTuanTubeHint();
+        syncChuanTubeHint();
     }
 
     /**
-     * TUANTUBE: "Tap the icon to switch to TuanTube" under the brand pill, on Home's own screen only,
-     * until its X closes it or the user first switches to TuanTube. It rides with the pill.
+     * TUANTUBE: "Tap the icon to switch to ChuanTube" under the brand pill, on Home's own screen only,
+     * until its X closes it or the user first switches to ChuanTube. It rides with the pill.
      */
-    private void syncTuanTubeHint() {
+    private void syncChuanTubeHint() {
         View hint = findViewById(R.id.mobile_tuantube_hint);
         View brand = findViewById(R.id.mobile_brand_glass);
-        boolean show = hint != null && brand != null && com.newtube.mobile.ui.tuantube.TuanTube.homeHint(this)
+        boolean show = hint != null && brand != null && com.newtube.mobile.ui.tuantube.ChuanTube.homeHint(this)
                 && !mYouShowing && mCurrentSectionId == MediaGroup.TYPE_HOME
                 && findViewById(R.id.mobile_title_back).getVisibility() != View.VISIBLE;
         if (hint == null) return;
@@ -2420,9 +2420,9 @@ public class MobileBrowseActivity extends MobileActivity
             hint.setVisibility(View.GONE);
             return;
         }
-        com.newtube.mobile.ui.tuantube.TuanTube.showSwitchHint(this, hint, brand, findViewById(R.id.mobile_blur_target),
-                R.id.mobile_tuantube_hint_close, () -> com.newtube.mobile.ui.tuantube.TuanTube.open(this),
-                () -> com.newtube.mobile.ui.tuantube.TuanTube.closeHomeHint(this));
+        com.newtube.mobile.ui.tuantube.ChuanTube.showSwitchHint(this, hint, brand, findViewById(R.id.mobile_blur_target),
+                R.id.mobile_tuantube_hint_close, () -> com.newtube.mobile.ui.tuantube.ChuanTube.open(this),
+                () -> com.newtube.mobile.ui.tuantube.ChuanTube.closeHomeHint(this));
     }
 
     /** TUANTOBE(you page): Subscriptions and Downloads stay in Library while on the bottom bar too. */
@@ -2819,7 +2819,7 @@ public class MobileBrowseActivity extends MobileActivity
         mCurrentSectionId = sectionId;
         showNav();
         updateStrip();
-        syncTuanTubeHint();
+        syncChuanTubeHint();
         applyVideoLayout();
         paintCachedSnapshot(sectionId, switched);
         syncNavHighlight(sectionId);
@@ -3963,7 +3963,7 @@ public class MobileBrowseActivity extends MobileActivity
         super.onResume();
         mPreview.schedule();
         mTopBar.syncMark(this);
-        syncTuanTubeHint(); // TUANTUBE
+        syncChuanTubeHint(); // TUANTUBE
         mBottomNav.setLabelVisibilityMode(NavTabs.showLabels(this) // TUANTOBE(nav labels)
                 ? BottomNavigationView.LABEL_VISIBILITY_LABELED : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
         // TUANTOBE(search place): Search in the top bar or the bottom one, as Settings > Tabs says.
@@ -4532,7 +4532,7 @@ public class MobileBrowseActivity extends MobileActivity
             }
             mCurrentSectionId = section.getId();
             updateStrip();
-            syncTuanTubeHint();
+            syncChuanTubeHint();
             applyVideoLayout();
             paintCachedSnapshot(section.getId(), switched);
 

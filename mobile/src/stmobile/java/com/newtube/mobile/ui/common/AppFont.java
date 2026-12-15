@@ -27,7 +27,7 @@ import java.lang.reflect.Field;
 import java.util.Map;
 
 /**
- * TUANTOBE(font): Settings > Customization > Font, for all of Tuantobe and TuanTube. The pick is a
+ * TUANTOBE(font): Settings > Customization > Font, for all of Tuantobe and ChuanTube. The pick is a
  * theme overlay (ThemeOverlay.Tuantobe.Font.*) on every screen: text with no family of its own takes
  * its android:fontFamily, and styles and layouts that want medium or black text name
  * ?attr/appFontMedium / ?attr/appFontBlack. Text set or drawn in code asks {@link #regular},

@@ -32,7 +32,7 @@ import okhttp3.Response;
  * TUANTUBE: YouTube Music's own InnerTube (client WEB_REMIX at music.youtube.com). Signed out it
  * answers as a visitor; with Tuantobe's web sign-in it sends the same .youtube.com cookies with the
  * music origin's SAPISIDHASH, so Home, Library and the mixes are the account's. Blocking: call from
- * a worker ({@link TuanTube#run}).
+ * a worker ({@link ChuanTube#run}).
  */
 final class MusicApi {
     static final String ORIGIN = "https://music.youtube.com";
@@ -64,7 +64,7 @@ final class MusicApi {
         int kind;
         int color;
         boolean round;
-        /** A drawable drawn on its own cover when it has no art (TuanTube's Downloads); 0 for none. */
+        /** A drawable drawn on its own cover when it has no art (ChuanTube's Downloads); 0 for none. */
         int icon;
         /** A song's length ("2:28"); an album track's number (0: none). */
         String duration;
@@ -78,7 +78,7 @@ final class MusicApi {
         String album;
         String albumId;
         String artistId;
-        /** A download still coming (TuanTube's Downloads): how far, 0..100, and how fast; -1 for none. */
+        /** A download still coming (ChuanTube's Downloads): how far, 0..100, and how fast; -1 for none. */
         int downloadPercent = -1;
         String downloadSpeed;
 
@@ -269,7 +269,7 @@ final class MusicApi {
     }
 
     static boolean signedIn(Context context) {
-        return TuanTube.signedIn(context) && WebSession.getCookieStore() != null;
+        return ChuanTube.signedIn(context) && WebSession.getCookieStore() != null;
     }
 
     /** Saves a playlist or album to the library (a like), or takes it out. */
@@ -369,19 +369,19 @@ final class MusicApi {
     @Nullable
     static Item findSong(Context context, String title, List<String> artists, long durationMs) throws Exception {
         String plain = title.replaceFirst("\\s+-\\s+.*$", "");
-        String wantTitle = TuanTubeCanvas.normal(plain);
+        String wantTitle = ChuanTubeCanvas.normal(plain);
         for (Shelf shelf : search(context, plain + " " + (artists.isEmpty() ? "" : artists.get(0)), FILTERS[1])) {
             for (Item item : shelf.items) {
                 if (item.kind != SONG || item.videoId == null) continue;
-                if (!TuanTubeCanvas.sameTitle(wantTitle, TuanTubeCanvas.normal(item.title))) continue;
-                String by = TuanTubeCanvas.normal(item.artist != null ? item.artist : item.subtitle);
+                if (!ChuanTubeCanvas.sameTitle(wantTitle, ChuanTubeCanvas.normal(item.title))) continue;
+                String by = ChuanTubeCanvas.normal(item.artist != null ? item.artist : item.subtitle);
                 boolean artistOk = artists.isEmpty();
                 for (String a : artists) {
-                    String name = TuanTubeCanvas.normal(a);
-                    artistOk |= !name.isEmpty() && TuanTubeCanvas.words(by, name);
+                    String name = ChuanTubeCanvas.normal(a);
+                    artistOk |= !name.isEmpty() && ChuanTubeCanvas.words(by, name);
                 }
                 if (!artistOk) continue;
-                long ms = TuanTubeCanvas.durationMs(item.duration != null ? item.duration : lastTime(item.subtitle));
+                long ms = ChuanTubeCanvas.durationMs(item.duration != null ? item.duration : lastTime(item.subtitle));
                 if (durationMs > 0 && ms > 0 && Math.abs(ms - durationMs) > 5000) continue;
                 return item;
             }
@@ -475,7 +475,7 @@ final class MusicApi {
                 .put("hl", locale.getLanguage());
         // YouTube Music answers HTTP 400 to a gl it does not serve: no country (plain "Arabic"), a test
         // locale (XA, XB), or a country without YouTube Music (issue #335: CN; also IR, KP, CU, SY, MO).
-        // youtube.com takes them, so only TuanTube failed. Left out, the IP decides.
+        // youtube.com takes them, so only ChuanTube failed. Left out, the IP decides.
         String country = locale.getCountry();
         if (country != null && country.matches("[A-Z]{2}") && !country.equals(sRejectedGl)) {
             client.put("gl", country);

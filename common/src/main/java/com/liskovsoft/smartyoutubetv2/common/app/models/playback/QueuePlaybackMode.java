@@ -80,14 +80,14 @@ public final class QueuePlaybackMode {
         return own >= 0 ? own : storedMode;
     }
 
-    /** TUANTUBE(play mode): a mode of its own for some videos (a song: TuanTube's), or -1 for the stored one. */
+    /** TUANTUBE(play mode): a mode of its own for some videos (a song: ChuanTube's), or -1 for the stored one. */
     public interface OwnMode {
         int modeFor(Video video);
     }
 
     private static OwnMode sOwnMode;
 
-    /** Songs follow TuanTube's own mode, so Tuantobe's Autoplay switch never stops them. */
+    /** Songs follow ChuanTube's own mode, so Tuantobe's Autoplay switch never stops them. */
     public static void setOwnMode(OwnMode ownMode) {
         sOwnMode = ownMode;
     }

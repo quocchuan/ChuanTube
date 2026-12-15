@@ -186,7 +186,7 @@ public final class Media3PlayerCache {
 
     /**
      * TUANTUBE: songs in the cache, as {bytes, songs}: streams cached as sound alone, no picture beside
-     * them (TuanTube plays songs sound only; a Tuantobe video caches its picture too). A Tuantobe video
+     * them (ChuanTube plays songs sound only; a Tuantobe video caches its picture too). A Tuantobe video
      * watched in Audio only counts here as well. Slow: off the main thread.
      */
     public static long[] songs(Context context) {

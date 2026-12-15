@@ -11,7 +11,7 @@
 
     <view
         android:id="@+id/tuantube_hero"
-        class="com.newtube.mobile.ui.playback.TuanTubePlayerSkin$FadeImage"
+        class="com.newtube.mobile.ui.playback.ChuanTubePlayerSkin$FadeImage"
         android:layout_width="match_parent"
         android:layout_height="360dp"
         android:contentDescription="@null"

@@ -42,10 +42,10 @@ import java.util.List;
 /**
  * TUANTUBE: the music screen. Four tabs on Tuantobe's glass bar (Home, Explore, Library, Search);
  * a card opens its album, playlist, artist or mood page over the tab, Back steps out again.
- * A song plays in Tuantobe's player in its music look ({@link TuanTube#play}); minimized, it docks
+ * A song plays in Tuantobe's player in its music look ({@link ChuanTube#play}); minimized, it docks
  * here as the usual mini card.
  */
-public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge.MiniHost, TuanTubeAdapter.Host {
+public class ChuanTubeActivity extends MobileActivity implements MiniPlayerBridge.MiniHost, ChuanTubeAdapter.Host {
     private static final int HOME = 0;
     private static final int EXPLORE = 1;
     private static final int LIBRARY = 2;
@@ -64,9 +64,9 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         String params;
         /** The page's cover, for the blurred backdrop: the tapped card's, then the head's. */
         String art;
-        /** TuanTubeSettings.SETTINGS or EQUALIZER; 0 for music. */
+        /** ChuanTubeSettings.SETTINGS or EQUALIZER; 0 for music. */
         int settings;
-        List<TuanTubeAdapter.Row> rows;
+        List<ChuanTubeAdapter.Row> rows;
         /** Its list's order (SORT_*) and the find box's words; the head's own queue before either. */
         int sort = SORT_DEFAULT;
         String find = "";
@@ -84,7 +84,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private int mTab = HOME;
     private int mGeneration;
     private RecyclerView mList;
-    private TuanTubeAdapter mAdapter;
+    private ChuanTubeAdapter mAdapter;
     private View mProgress;
     private View mMessage;
     private TextView mMessageText;
@@ -99,11 +99,11 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private GlassNavBar mNavBar;
     private BottomNavigationView mNav;
     private MobileMiniPlayerController mMiniPlayer;
-    private TuanTubeMiniPill mPill;
+    private ChuanTubeMiniPill mPill;
 
     private final ActivityResultLauncher<Intent> mSignIn = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) TuanTube.setNoAccount(this, false); // signed in: speaks as it
+                if (result.getResultCode() == RESULT_OK) ChuanTube.setNoAccount(this, false); // signed in: speaks as it
                 showAvatar();
                 for (Page page : mTabs) page.rows = null;
                 show(current(), true);
@@ -115,7 +115,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         setContentView(R.layout.activity_tuantube);
         com.newtube.mobile.ui.common.Motion.frostIn(findViewById(android.R.id.content)); // comes in out of Tuantobe's blur
         // The mini card reorders its last host through ViewManager; Back from here is Tuantobe.
-        ViewManager.instance(this).register(TuanTubeActivity.class, TuanTubeActivity.class,
+        ViewManager.instance(this).register(ChuanTubeActivity.class, ChuanTubeActivity.class,
                 com.newtube.mobile.ui.browse.MobileBrowseActivity.class);
         registerBackHandler(this::back);
 
@@ -151,7 +151,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         if (!mYouTubeBar) topFrost.setTint(Glass.barTint(this)); // a dark (light theme: white) frost, not washed out
         Glass.blur(topFrost, source);
 
-        mAdapter = new TuanTubeAdapter(this);
+        mAdapter = new ChuanTubeAdapter(this);
         mList.setLayoutManager(new LinearLayoutManager(this));
         mList.setAdapter(mAdapter);
         mList.addItemDecoration(mAdapter.dividers(this));
@@ -190,7 +190,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             return true;
         });
         if (android.os.Build.VERSION.SDK_INT >= 31) {
-            float blur = TuanTubeAdapter.dp(this, 40);
+            float blur = ChuanTubeAdapter.dp(this, 40);
             findViewById(R.id.tuantube_backdrop).setRenderEffect(
                     android.graphics.RenderEffect.createBlurEffect(blur, blur, android.graphics.Shader.TileMode.CLAMP));
         }
@@ -203,7 +203,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         brand.setOnClickListener(v -> { // Home's brand pill: back to Tuantobe
             Haptics.click(v);
             com.newtube.mobile.ui.common.Motion.nudge(v);
-            TuanTube.leave(this);
+            ChuanTube.leave(this);
         });
         // TUANTUBE(greeting): holding the brand opens the music greeting, as on Tuantobe.
         GreetingOverlay greeting = new GreetingOverlay(this, findViewById(R.id.mobile_greet_overlay),
@@ -235,7 +235,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             mSearchField.setText(tag.tag);
             mSearchField.setSelection(tag.tag.length());
         });
-        mSuggestSongs = new TuanTubeAdapter(this); // the songs, albums and artists YouTube Music suggests, under the words
+        mSuggestSongs = new ChuanTubeAdapter(this); // the songs, albums and artists YouTube Music suggests, under the words
         mSuggestions.setAdapter(new androidx.recyclerview.widget.ConcatAdapter(mTagAdapter, mSuggestSongs));
         // Tapping back into the field brings the suggestions back for its text (Tuantobe's Search).
         mSearchField.setOnFocusChangeListener((v, focused) -> {
@@ -294,26 +294,26 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                 });
 
         mMiniPlayer = new MobileMiniPlayerController(this);
-        mPill = new TuanTubeMiniPill(this, findViewById(R.id.tuantube_nav_glass), mNav, mList,
+        mPill = new ChuanTubeMiniPill(this, findViewById(R.id.tuantube_nav_glass), mNav, mList,
                 () -> mNav.setSelectedItemId(SEARCH));
         // The card floats over the bar, not under it.
         View nav = findViewById(R.id.tuantube_nav_glass);
         nav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placeMiniCard());
 
         show(current(), false);
-        TuanTube.sHistoryChanged = mHistoryChanged;
-        TuanTube.sHomeMore = mHomeMore;
-        TuanTubeLibrary.sChanged = mLibraryChanged;
+        ChuanTube.sHistoryChanged = mHistoryChanged;
+        ChuanTube.sHomeMore = mHomeMore;
+        ChuanTubeLibrary.sChanged = mLibraryChanged;
         sOpen = new java.lang.ref.WeakReference<>(this);
     }
 
-    /** TuanTube's screen while it is open, so Convert to video can close it (Back then lands in Tuantobe). */
+    /** ChuanTube's screen while it is open, so Convert to video can close it (Back then lands in Tuantobe). */
     @Nullable
-    private static java.lang.ref.WeakReference<TuanTubeActivity> sOpen;
+    private static java.lang.ref.WeakReference<ChuanTubeActivity> sOpen;
 
-    /** Closes TuanTube's screen under the player: the video converted to is Tuantobe's now, and so is Back. */
+    /** Closes ChuanTube's screen under the player: the video converted to is Tuantobe's now, and so is Back. */
     static void closeUnderPlayer() {
-        TuanTubeActivity open = sOpen != null ? sOpen.get() : null;
+        ChuanTubeActivity open = sOpen != null ? sOpen.get() : null;
         if (open == null || open.isFinishing() || open.isDestroyed()) return;
         // After the player is up, so Tuantobe never flashes between them.
         open.getWindow().getDecorView().postDelayed(() -> {
@@ -337,7 +337,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private final Runnable mHistoryChanged = () -> {
         Page page = current();
         if (page == null || isFinishing()) return;
-        if (TuanTube.HISTORY.equals(page.browseId)) {
+        if (ChuanTube.HISTORY.equals(page.browseId)) {
             load(page, true);
         } else if (page.tab == LIBRARY && mStack.isEmpty() && page.rows != null) {
             countLocalCards(page);
@@ -349,25 +349,25 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private final Runnable mLibraryChanged = () -> {
         Page page = current();
         if (page == null || isFinishing()) return;
-        if (TuanTubeLibrary.isPlaylist(page.browseId) || (page.tab == LIBRARY && mStack.isEmpty())) load(page, true);
+        if (ChuanTubeLibrary.isPlaylist(page.browseId) || (page.tab == LIBRARY && mStack.isEmpty())) load(page, true);
         else mTabs[LIBRARY].rows = null; // shown fresh next time
     };
 
     /** A download moved on: an open Downloads page shows each song's progress and speed as it comes. */
     private final com.newtube.mobile.downloads.DownloadRegistry.Listener mDownloadProgress = () -> {
         Page page = current();
-        if (page == null || page.rows == null || isFinishing() || !TuanTube.DOWNLOADS.equals(page.browseId)) return;
-        for (TuanTubeAdapter.Row row : page.rows) {
+        if (page == null || page.rows == null || isFinishing() || !ChuanTube.DOWNLOADS.equals(page.browseId)) return;
+        for (ChuanTubeAdapter.Row row : page.rows) {
             if (row.item == null || row.item.videoId == null) continue;
-            com.newtube.mobile.downloads.DownloadItem download = TuanTube.songDownload(this, row.item.videoId);
-            if (download != null) TuanTube.fillDownload(this, row.item, download);
+            com.newtube.mobile.downloads.DownloadItem download = ChuanTube.songDownload(this, row.item.videoId);
+            if (download != null) ChuanTube.fillDownload(this, row.item, download);
         }
-        mAdapter.notifyItemRangeChanged(0, mAdapter.getItemCount(), TuanTubeAdapter.PROGRESS);
+        mAdapter.notifyItemRangeChanged(0, mAdapter.getItemCount(), ChuanTubeAdapter.PROGRESS);
     };
 
     void downloadsChanged() {
         Page page = current();
-        if (page != null && TuanTube.DOWNLOADS.equals(page.browseId)) load(page, true);
+        if (page != null && ChuanTube.DOWNLOADS.equals(page.browseId)) load(page, true);
     }
 
     private Page current() {
@@ -398,7 +398,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private com.newtube.mobile.ui.common.HapticSwipeRefreshLayout mSwipe;
     private RecyclerView mSuggestions;
     private com.newtube.mobile.ui.search.SearchTagAdapter mTagAdapter;
-    private TuanTubeAdapter mSuggestSongs;
+    private ChuanTubeAdapter mSuggestSongs;
     /** Suggestions arrive out of order on a slow network: only the newest request's show. */
     private int mSuggestGeneration;
     private final Runnable mSuggestReload = this::loadSuggestions;
@@ -406,7 +406,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private void loadSuggestions() {
         String query = mSearchField.getText().toString().trim();
         int generation = ++mSuggestGeneration;
-        TuanTube.run(this, () -> MusicApi.suggestions(this, query), (found, error) -> {
+        ChuanTube.run(this, () -> MusicApi.suggestions(this, query), (found, error) -> {
             if (generation != mSuggestGeneration) return;
             List<com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.Tag> tags = new ArrayList<>();
             List<MusicApi.Shelf> songs = new ArrayList<>();
@@ -416,7 +416,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             }
             mTagAdapter.setHistoryMode(query.isEmpty());
             mTagAdapter.setTags(tags);
-            mSuggestSongs.setRows(TuanTubeAdapter.searchRows(songs));
+            mSuggestSongs.setRows(ChuanTubeAdapter.searchRows(songs));
             // Only while the field is typed in: a late answer never covers results searched since.
             boolean show = (!tags.isEmpty() || mSuggestSongs.getItemCount() > 0)
                     && mSearchField.hasFocus() && mSearchGlass.getVisibility() == View.VISIBLE;
@@ -488,13 +488,13 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         syncTopChips();
 
         if (page.settings != 0) { // built fresh each time: a value set on the page above shows here
-            List<TuanTubeAdapter.Row> rows = new ArrayList<>();
-            rows.add(TuanTubeAdapter.viewRow(TuanTubeSettings.page(this, page.settings, mSettingsHost)));
+            List<ChuanTubeAdapter.Row> rows = new ArrayList<>();
+            rows.add(ChuanTubeAdapter.viewRow(ChuanTubeSettings.page(this, page.settings, mSettingsHost)));
             page.rows = rows;
             render(page);
             return;
         }
-        if (TuanTube.HISTORY.equals(page.browseId)) reload = true; // the songs played since it was last open
+        if (ChuanTube.HISTORY.equals(page.browseId)) reload = true; // the songs played since it was last open
         if (page.rows != null && !reload && page.tab == LIBRARY && !pushed) countLocalCards(page);
         if (page.rows != null && !reload) {
             render(page);
@@ -528,7 +528,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         mMessage.setVisibility(View.GONE);
         boolean pushed = !mStack.isEmpty();
         int tab = page.tab;
-        TuanTube.Result<List<TuanTubeAdapter.Row>> done = (rows, error) -> {
+        ChuanTube.Result<List<ChuanTubeAdapter.Row>> done = (rows, error) -> {
             if (generation != mGeneration) return; // the page was left before it loaded
             mProgress.setVisibility(View.GONE);
             mSwipe.setRefreshing(false);
@@ -537,15 +537,15 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                 return;
             }
             page.rows = rows;
-            TuanTubeAdapter.Row head = head(rows);
+            ChuanTubeAdapter.Row head = head(rows);
             if (head != null && head.item != null && !MusicApi.signedIn(this)) {
-                head.item.saved = TuanTubeLibrary.isSaved(this, page.browseId); // its Add is the phone's
+                head.item.saved = ChuanTubeLibrary.isSaved(this, page.browseId); // its Add is the phone's
             }
             render(page);
         };
-        if (!pushed && tab == HOME) { // usually loaded before TuanTube opened: no spinner at all
+        if (!pushed && tab == HOME) { // usually loaded before ChuanTube opened: no spinner at all
             boolean[] landed = {false};
-            TuanTube.home(this, force, rows -> {
+            ChuanTube.home(this, force, rows -> {
                 landed[0] = true;
                 mHomeChip = 0;
                 done.done(withChips(rows), null);
@@ -554,57 +554,57 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             return;
         }
         mProgress.setVisibility(View.VISIBLE);
-        TuanTube.run(this, () -> {
-            if (pushed && TuanTube.HISTORY.equals(page.browseId)) {
-                if (TuanTube.syncingHistory(this)) { // issue #305: the account's YouTube Music History
+        ChuanTube.run(this, () -> {
+            if (pushed && ChuanTube.HISTORY.equals(page.browseId)) {
+                if (ChuanTube.syncingHistory(this)) { // issue #305: the account's YouTube Music History
                     try {
                         List<MusicApi.Shelf> synced = MusicApi.browse(this, "FEmusic_history", null);
-                        if (!synced.isEmpty()) return TuanTubeAdapter.rows(synced, true, false);
+                        if (!synced.isEmpty()) return ChuanTubeAdapter.rows(synced, true, false);
                     } catch (Exception e) {
                         // offline: the songs played on this phone
                     }
                 }
-                return TuanTubeAdapter.rows(TuanTube.history(this), true, false);
+                return ChuanTubeAdapter.rows(ChuanTube.history(this), true, false);
             }
-            if (pushed && TuanTube.DOWNLOADS.equals(page.browseId)) {
-                return TuanTubeAdapter.rows(TuanTube.downloads(this), true, false);
+            if (pushed && ChuanTube.DOWNLOADS.equals(page.browseId)) {
+                return ChuanTubeAdapter.rows(ChuanTube.downloads(this), true, false);
             }
-            if (pushed && TuanTubeLibrary.isPlaylist(page.browseId)) {
-                return TuanTubeAdapter.rows(TuanTubeLibrary.songs(this, page.browseId), true, false);
+            if (pushed && ChuanTubeLibrary.isPlaylist(page.browseId)) {
+                return ChuanTubeAdapter.rows(ChuanTubeLibrary.songs(this, page.browseId), true, false);
             }
-            if (pushed && TuanTube.CACHED.equals(page.browseId)) {
-                return TuanTubeAdapter.rows(TuanTubeSongCache.songs(this), true, false);
+            if (pushed && ChuanTube.CACHED.equals(page.browseId)) {
+                return ChuanTubeAdapter.rows(ChuanTubeSongCache.songs(this), true, false);
             }
             if (pushed) {
-                return TuanTubeAdapter.rows(MusicApi.browse(this, page.browseId, page.params), true, false);
+                return ChuanTubeAdapter.rows(MusicApi.browse(this, page.browseId, page.params), true, false);
             }
-            return tab == EXPLORE ? TuanTubeAdapter.rows(MusicApi.browse(this, "FEmusic_explore", null), false, false)
-                    : grid(TuanTubeAdapter.rows(library(), false, false));
+            return tab == EXPLORE ? ChuanTubeAdapter.rows(MusicApi.browse(this, "FEmusic_explore", null), false, false)
+                    : grid(ChuanTubeAdapter.rows(library(), false, false));
         }, done);
     }
 
     /** The Library's card rows as grids: every card on screen, three a row. */
-    private static List<TuanTubeAdapter.Row> grid(List<TuanTubeAdapter.Row> rows) {
-        for (TuanTubeAdapter.Row row : rows) {
-            if (row.type == TuanTubeAdapter.CAROUSEL && row.style == TuanTubeAdapter.TILE) row.style = TuanTubeAdapter.GRID;
+    private static List<ChuanTubeAdapter.Row> grid(List<ChuanTubeAdapter.Row> rows) {
+        for (ChuanTubeAdapter.Row row : rows) {
+            if (row.type == ChuanTubeAdapter.CAROUSEL && row.style == ChuanTubeAdapter.TILE) row.style = ChuanTubeAdapter.GRID;
         }
         return rows;
     }
 
     /** The Library from memory: its Downloads and History cards still count what is on the phone now. */
     private void countLocalCards(Page page) {
-        for (TuanTubeAdapter.Row row : page.rows) {
+        for (ChuanTubeAdapter.Row row : page.rows) {
             if (row.shelf == null) continue;
             for (MusicApi.Item item : row.shelf.items) {
-                if (TuanTube.HISTORY.equals(item.browseId)) {
-                    List<MusicApi.Shelf> played = TuanTube.history(this);
+                if (ChuanTube.HISTORY.equals(item.browseId)) {
+                    List<MusicApi.Shelf> played = ChuanTube.history(this);
                     int n = played.isEmpty() ? 0 : played.get(0).items.size();
                     item.subtitle = getResources().getQuantityString(R.plurals.tuantube_history_count, n, n);
-                } else if (TuanTube.DOWNLOADS.equals(item.browseId)) {
-                    List<MusicApi.Shelf> saved = TuanTube.downloads(this);
+                } else if (ChuanTube.DOWNLOADS.equals(item.browseId)) {
+                    List<MusicApi.Shelf> saved = ChuanTube.downloads(this);
                     int n = saved.isEmpty() ? 0 : saved.get(0).items.size();
                     item.subtitle = getResources().getQuantityString(R.plurals.tuantube_download_count, n, n);
-                } else if (TuanTube.CACHED.equals(item.browseId)) {
+                } else if (ChuanTube.CACHED.equals(item.browseId)) {
                     item.subtitle = getString(R.string.tuantube_cached_summary);
                 }
             }
@@ -619,28 +619,28 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         } catch (Exception e) { // a weak spot: the cards on this phone still show, Cached songs among them
             shelves = new ArrayList<>();
         }
-        MusicApi.Shelf phone = TuanTubeLibrary.shelf(this); // no account needed
+        MusicApi.Shelf phone = ChuanTubeLibrary.shelf(this); // no account needed
         MusicApi.Shelf top = new MusicApi.Shelf();
-        MusicApi.Item downloads = new MusicApi.Item(); // the songs downloaded from TuanTube, on this phone
+        MusicApi.Item downloads = new MusicApi.Item(); // the songs downloaded from ChuanTube, on this phone
         downloads.kind = MusicApi.CARD;
         downloads.title = getString(R.string.tuantube_downloads);
-        downloads.browseId = TuanTube.DOWNLOADS;
+        downloads.browseId = ChuanTube.DOWNLOADS;
         downloads.icon = R.drawable.ic_tuantube_download;
-        List<MusicApi.Shelf> saved = TuanTube.downloads(this);
+        List<MusicApi.Shelf> saved = ChuanTube.downloads(this);
         int count = saved.isEmpty() ? 0 : saved.get(0).items.size();
         downloads.subtitle = getResources().getQuantityString(R.plurals.tuantube_download_count, count, count);
-        MusicApi.Item history = new MusicApi.Item(); // the songs played in TuanTube, never Tuantobe's History
+        MusicApi.Item history = new MusicApi.Item(); // the songs played in ChuanTube, never Tuantobe's History
         history.kind = MusicApi.CARD;
         history.title = getString(R.string.tuantube_history);
-        history.browseId = TuanTube.HISTORY;
+        history.browseId = ChuanTube.HISTORY;
         history.icon = R.drawable.ic_tuantube_history;
-        List<MusicApi.Shelf> played = TuanTube.history(this);
+        List<MusicApi.Shelf> played = ChuanTube.history(this);
         int plays = played.isEmpty() ? 0 : played.get(0).items.size();
         history.subtitle = getResources().getQuantityString(R.plurals.tuantube_history_count, plays, plays);
         MusicApi.Item cached = new MusicApi.Item(); // the songs whole in the cache: they play with no network
         cached.kind = MusicApi.CARD;
         cached.title = getString(R.string.tuantube_cached);
-        cached.browseId = TuanTube.CACHED;
+        cached.browseId = ChuanTube.CACHED;
         cached.icon = R.drawable.ic_settings_storage;
         cached.subtitle = getString(R.string.tuantube_cached_summary);
         MusicApi.Shelf liked = null; // YouTube Music lists its own Liked Music now: no second one
@@ -700,7 +700,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     @Nullable
     private View mFilterRow;
 
-    /** Home's picked top chip: 0 is All (YouTube Music's own Home), then {@link TuanTube#sHomeChips} + 1. */
+    /** Home's picked top chip: 0 is All (YouTube Music's own Home), then {@link ChuanTube#sHomeChips} + 1. */
     private int mHomeChip;
     @Nullable
     private com.newtube.mobile.ui.common.GlassChipTrack mHomeChips;
@@ -709,9 +709,9 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
 
     /** Issue #304: Home's rows under its chips (All, Podcasts, Relax, Feel good...), when it has any. */
     @Nullable
-    private List<TuanTubeAdapter.Row> withChips(@Nullable List<TuanTubeAdapter.Row> rows) {
-        if (rows == null || TuanTube.sHomeChips.isEmpty()) return rows == null ? null : new ArrayList<>(rows);
-        List<TuanTubeAdapter.Row> out = new ArrayList<>();
+    private List<ChuanTubeAdapter.Row> withChips(@Nullable List<ChuanTubeAdapter.Row> rows) {
+        if (rows == null || ChuanTube.sHomeChips.isEmpty()) return rows == null ? null : new ArrayList<>(rows);
+        List<ChuanTubeAdapter.Row> out = new ArrayList<>();
         out.add(chipSpace());
         out.addAll(rows);
         return out;
@@ -724,23 +724,23 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
      * The chips stay pinned under the top row (syncTopChips); the list opens with their height of space,
      * so the first shelf starts under them. Labelling them here keeps them in step with the rows.
      */
-    private TuanTubeAdapter.Row chipSpace() {
+    private ChuanTubeAdapter.Row chipSpace() {
         homeChipRow();
         syncTopChips();
         View space = new View(this);
         space.setLayoutParams(new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                TuanTubeAdapter.dp(this, CHIPS_DP)));
-        return TuanTubeAdapter.viewRow(space);
+                ChuanTubeAdapter.dp(this, CHIPS_DP)));
+        return ChuanTubeAdapter.viewRow(space);
     }
 
     private View homeChipRow() {
         List<String> labels = new ArrayList<>();
         labels.add(getString(R.string.tuantube_filter_all));
-        for (MusicApi.Item chip : TuanTube.sHomeChips) labels.add(chip.title);
+        for (MusicApi.Item chip : ChuanTube.sHomeChips) labels.add(chip.title);
         if (mHomeChipRow == null) {
             android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-            frame.setPadding(TuanTubeAdapter.dp(this, 14), TuanTubeAdapter.dp(this, 4), TuanTubeAdapter.dp(this, 14),
-                    TuanTubeAdapter.dp(this, 8));
+            frame.setPadding(ChuanTubeAdapter.dp(this, 14), ChuanTubeAdapter.dp(this, 4), ChuanTubeAdapter.dp(this, 14),
+                    ChuanTubeAdapter.dp(this, 8));
             frame.setClipToPadding(false);
             mHomeChips = new com.newtube.mobile.ui.common.GlassChipTrack(this);
             // frosted from the page itself (as Search's chips), not see-through over the shelves
@@ -760,7 +760,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             });
             mHomeChips.setOnPicked(this::pickHomeChip);
             frame.addView(mHomeChips, new android.widget.FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, TuanTubeAdapter.dp(this, 44)));
+                    ViewGroup.LayoutParams.MATCH_PARENT, ChuanTubeAdapter.dp(this, 44)));
             mHomeChipRow = frame;
             mTopChips.addView(frame);
         }
@@ -770,7 +770,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     }
 
     private void pickHomeChip(int index) {
-        if (index == mHomeChip || index > TuanTube.sHomeChips.size()) return;
+        if (index == mHomeChip || index > ChuanTube.sHomeChips.size()) return;
         Haptics.click(mHomeChips);
         mHomeChip = index;
         Page page = mTabs[HOME];
@@ -781,13 +781,13 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             load(page, false);
             return;
         }
-        List<TuanTubeAdapter.Row> waiting = new ArrayList<>();
+        List<ChuanTubeAdapter.Row> waiting = new ArrayList<>();
         waiting.add(chipSpace()); // the chips stay while it loads
         mAdapter.setRows(waiting);
         mMessage.setVisibility(View.GONE);
         if (!mSwipe.isRefreshing()) mProgress.setVisibility(View.VISIBLE); // a pull already shows its spinner
-        String params = TuanTube.sHomeChips.get(index - 1).params;
-        TuanTube.run(this, () -> TuanTube.homeChip(this, params), (rows, error) -> {
+        String params = ChuanTube.sHomeChips.get(index - 1).params;
+        ChuanTube.run(this, () -> ChuanTube.homeChip(this, params), (rows, error) -> {
             if (generation != mGeneration) return;
             mProgress.setVisibility(View.GONE);
             mSwipe.setRefreshing(false);
@@ -805,7 +805,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     }
 
     /** Home's later shelves, as they land: under the ones shown, while Home shows All. */
-    private final java.util.function.Consumer<List<TuanTubeAdapter.Row>> mHomeMore = rows -> {
+    private final java.util.function.Consumer<List<ChuanTubeAdapter.Row>> mHomeMore = rows -> {
         Page page = mTabs[HOME];
         if (mHomeChip != 0 || page.rows == null) return;
         page.rows.addAll(rows);
@@ -816,8 +816,8 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private View filterRow() {
         if (mFilterRow == null) {
             android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-            frame.setPadding(TuanTubeAdapter.dp(this, 14), TuanTubeAdapter.dp(this, 4), TuanTubeAdapter.dp(this, 14),
-                    TuanTubeAdapter.dp(this, 8));
+            frame.setPadding(ChuanTubeAdapter.dp(this, 14), ChuanTubeAdapter.dp(this, 4), ChuanTubeAdapter.dp(this, 14),
+                    ChuanTubeAdapter.dp(this, 8));
             frame.setClipToPadding(false); // the track swells as the pill runs: never cut flat
             mFilters = new com.newtube.mobile.ui.common.GlassChipTrack(this);
             mFilters.setGlassSource(null);
@@ -846,7 +846,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                 runSearch(mQuery);
             });
             frame.addView(mFilters, new android.widget.FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, TuanTubeAdapter.dp(this, 44)));
+                    ViewGroup.LayoutParams.MATCH_PARENT, ChuanTubeAdapter.dp(this, 44)));
             mFilterRow = frame;
         }
         return mFilterRow;
@@ -856,13 +856,13 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         closeSuggestions();
         Page page = mTabs[SEARCH];
         int generation = ++mGeneration;
-        List<TuanTubeAdapter.Row> waiting = new ArrayList<>();
-        waiting.add(TuanTubeAdapter.viewRow(filterRow())); // the chips stay while it loads
+        List<ChuanTubeAdapter.Row> waiting = new ArrayList<>();
+        waiting.add(ChuanTubeAdapter.viewRow(filterRow())); // the chips stay while it loads
         mAdapter.setRows(waiting);
         mMessage.setVisibility(View.GONE);
         mProgress.setVisibility(View.VISIBLE);
         String filter = MusicApi.FILTERS[mFilter];
-        TuanTube.run(this, () -> TuanTubeAdapter.searchRows(MusicApi.search(this, query, filter)), (rows, error) -> {
+        ChuanTube.run(this, () -> ChuanTubeAdapter.searchRows(MusicApi.search(this, query, filter)), (rows, error) -> {
             if (generation != mGeneration) return;
             mProgress.setVisibility(View.GONE);
             if (rows == null) {
@@ -870,7 +870,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                 return;
             }
             if (!rows.isEmpty()) com.newtube.mobile.ui.common.Haptics.loaded(mList);
-            rows.add(0, TuanTubeAdapter.viewRow(filterRow()));
+            rows.add(0, ChuanTubeAdapter.viewRow(filterRow()));
             page.rows = rows;
             page.scroll = null;
             if (current() == page) render(page);
@@ -900,8 +900,8 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
 
     private void render(Page page) {
         com.newtube.mobile.ui.common.Motion.frostIn(mList); // pages come in out of blur, as Tuantobe's
-        for (TuanTubeAdapter.Row row : page.rows) { // the head's cover is the big one
-            if (row.type == TuanTubeAdapter.HEADER && row.item.art != null && !row.item.art.equals(page.art)) {
+        for (ChuanTubeAdapter.Row row : page.rows) { // the head's cover is the big one
+            if (row.type == ChuanTubeAdapter.HEADER && row.item.art != null && !row.item.art.equals(page.art)) {
                 page.art = row.item.art;
                 showBackdrop(page.art);
                 break;
@@ -928,16 +928,16 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     // ----------------------------------------------------------------------------- a list's order
 
     @Nullable
-    private static TuanTubeAdapter.Row head(List<TuanTubeAdapter.Row> rows) {
-        return !rows.isEmpty() && rows.get(0).type == TuanTubeAdapter.HEADER ? rows.get(0) : null;
+    private static ChuanTubeAdapter.Row head(List<ChuanTubeAdapter.Row> rows) {
+        return !rows.isEmpty() && rows.get(0).type == ChuanTubeAdapter.HEADER ? rows.get(0) : null;
     }
 
     /** The page's track list: its first run of song rows, [start, end). */
-    private static int[] trackRun(List<TuanTubeAdapter.Row> rows) {
+    private static int[] trackRun(List<ChuanTubeAdapter.Row> rows) {
         int start = -1;
         int end = -1;
         for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i).type == TuanTubeAdapter.SONG) {
+            if (rows.get(i).type == ChuanTubeAdapter.SONG) {
                 if (start < 0) start = i;
                 end = i + 1;
             } else if (start >= 0) {
@@ -977,24 +977,24 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     }
 
     /** The Library as shown: with words in its search, only the cards whose name has them, and their titles. */
-    private static List<TuanTubeAdapter.Row> libraryShown(Page page) {
+    private static List<ChuanTubeAdapter.Row> libraryShown(Page page) {
         String find = page.find.trim().toLowerCase(java.util.Locale.ROOT);
         if (find.isEmpty()) return page.rows;
-        List<TuanTubeAdapter.Row> out = new ArrayList<>();
-        TuanTubeAdapter.Row title = null;
-        for (TuanTubeAdapter.Row row : page.rows) {
-            if (row.type == TuanTubeAdapter.TITLE) {
+        List<ChuanTubeAdapter.Row> out = new ArrayList<>();
+        ChuanTubeAdapter.Row title = null;
+        for (ChuanTubeAdapter.Row row : page.rows) {
+            if (row.type == ChuanTubeAdapter.TITLE) {
                 title = row; // shown only if its cards have a match
-            } else if (row.type == TuanTubeAdapter.CAROUSEL && row.shelf != null) {
+            } else if (row.type == ChuanTubeAdapter.CAROUSEL && row.shelf != null) {
                 MusicApi.Shelf hits = new MusicApi.Shelf();
                 hits.title = row.shelf.title;
                 for (MusicApi.Item item : row.shelf.items) {
-                    if (TuanTubeLibrary.NEW.equals(item.browseId) || !has(item.title, find)) continue;
+                    if (ChuanTubeLibrary.NEW.equals(item.browseId) || !has(item.title, find)) continue;
                     hits.items.add(item);
                 }
                 if (hits.items.isEmpty()) continue;
                 if (title != null && title.shelf == row.shelf) out.add(title);
-                TuanTubeAdapter.Row cards = new TuanTubeAdapter.Row(TuanTubeAdapter.CAROUSEL);
+                ChuanTubeAdapter.Row cards = new ChuanTubeAdapter.Row(ChuanTubeAdapter.CAROUSEL);
                 cards.shelf = hits;
                 cards.style = row.style;
                 cards.siblings = row.siblings;
@@ -1007,10 +1007,10 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     }
 
     /** The page as shown: its track list in the chosen order, cut to what the find box matches. */
-    private static List<TuanTubeAdapter.Row> shown(Page page) {
+    private static List<ChuanTubeAdapter.Row> shown(Page page) {
         if (page.tab == LIBRARY && page.browseId == null && page.settings == 0) return libraryShown(page);
-        List<TuanTubeAdapter.Row> rows = page.rows;
-        TuanTubeAdapter.Row head = head(rows);
+        List<ChuanTubeAdapter.Row> rows = page.rows;
+        ChuanTubeAdapter.Row head = head(rows);
         int[] run = trackRun(rows);
         if (head == null || run[0] < 0) return rows;
         if (page.queue == null) page.queue = head.siblings;
@@ -1034,9 +1034,9 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         } else if (page.sort == SORT_ZA) {
             songs.sort(byTitle.reversed());
         }
-        List<TuanTubeAdapter.Row> out = new ArrayList<>(rows.subList(0, run[0]));
+        List<ChuanTubeAdapter.Row> out = new ArrayList<>(rows.subList(0, run[0]));
         for (MusicApi.Item item : songs) {
-            TuanTubeAdapter.Row row = new TuanTubeAdapter.Row(TuanTubeAdapter.SONG);
+            ChuanTubeAdapter.Row row = new ChuanTubeAdapter.Row(ChuanTubeAdapter.SONG);
             row.item = item;
             row.siblings = songs;
             out.add(row);
@@ -1066,7 +1066,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                 mAdapter.setTail(shown(page));
             });
         }
-        popup.showAsDropDown(mSort, 0, TuanTubeAdapter.dp(this, 8), android.view.Gravity.END);
+        popup.showAsDropDown(mSort, 0, ChuanTubeAdapter.dp(this, 8), android.view.Gravity.END);
     }
 
     @Override
@@ -1093,8 +1093,8 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         if (head.saveId == null) return;
         if (!MusicApi.signedIn(this)) { // no account: the page is saved on the phone instead
             String browseId = current().browseId;
-            head.saved = !TuanTubeLibrary.isSaved(this, browseId);
-            TuanTubeLibrary.setSaved(this, browseId, head, head.saved);
+            head.saved = !ChuanTubeLibrary.isSaved(this, browseId);
+            ChuanTubeLibrary.setSaved(this, browseId, head, head.saved);
             icon.setImageResource(head.saved ? R.drawable.ic_mobile_check : R.drawable.ic_mobile_add);
             android.widget.Toast.makeText(this, head.saved ? R.string.tuantube_saved_phone : R.string.tuantube_unsaved_phone,
                     android.widget.Toast.LENGTH_SHORT).show();
@@ -1104,7 +1104,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         head.saved = save; // at once; put back if YouTube Music says no
         icon.setImageResource(save ? R.drawable.ic_mobile_check : R.drawable.ic_mobile_add);
         String id = head.saveId;
-        TuanTube.run(this, () -> MusicApi.save(this, id, save), (done, error) -> {
+        ChuanTube.run(this, () -> MusicApi.save(this, id, save), (done, error) -> {
             if (done != null) return;
             head.saved = !save;
             icon.setImageResource(head.saved ? R.drawable.ic_mobile_check : R.drawable.ic_mobile_add);
@@ -1132,24 +1132,24 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                 if (icon != null) save(head, icon);
             });
         }
-        if (page.browseId != null && !TuanTubeLibrary.isPlaylist(page.browseId) && MusicApi.signedIn(this)) {
-            boolean kept = TuanTubeLibrary.isSaved(this, page.browseId); // signed out, Save above already is the phone's
+        if (page.browseId != null && !ChuanTubeLibrary.isPlaylist(page.browseId) && MusicApi.signedIn(this)) {
+            boolean kept = ChuanTubeLibrary.isSaved(this, page.browseId); // signed out, Save above already is the phone's
             popupRow(content, getString(kept ? R.string.tuantube_unsave_phone : R.string.tuantube_save_phone), false, () -> {
                 popup.dismiss();
-                TuanTubeLibrary.setSaved(this, page.browseId, head, !kept);
+                ChuanTubeLibrary.setSaved(this, page.browseId, head, !kept);
                 android.widget.Toast.makeText(this, kept ? R.string.tuantube_unsaved_phone : R.string.tuantube_saved_phone,
                         android.widget.Toast.LENGTH_SHORT).show();
             });
         }
-        popup.showAsDropDown(anchor, 0, TuanTubeAdapter.dp(this, 8), android.view.Gravity.END);
+        popup.showAsDropDown(anchor, 0, ChuanTubeAdapter.dp(this, 8), android.view.Gravity.END);
     }
 
     private final ActivityResultLauncher<Intent> mExport = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 Uri file = result.getData() != null ? result.getData().getData() : null;
                 if (result.getResultCode() != RESULT_OK || file == null) return;
-                TuanTube.run(this, () -> {
-                    TuanTubeLibrary.export(this, file);
+                ChuanTube.run(this, () -> {
+                    ChuanTubeLibrary.export(this, file);
                     return true;
                 }, (done, error) -> android.widget.Toast.makeText(this, done != null ? R.string.tuantube_exported
                         : R.string.tuantube_export_failed, android.widget.Toast.LENGTH_SHORT).show());
@@ -1159,7 +1159,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 Uri file = result.getData() != null ? result.getData().getData() : null;
                 if (result.getResultCode() != RESULT_OK || file == null) return;
-                TuanTube.run(this, () -> TuanTubeLibrary.importFile(this, file), (counts, error) ->
+                ChuanTube.run(this, () -> ChuanTubeLibrary.importFile(this, file), (counts, error) ->
                         android.widget.Toast.makeText(this, counts != null ? getString(R.string.tuantube_imported, counts[0], counts[1])
                                 : getString(R.string.tuantube_import_failed), android.widget.Toast.LENGTH_LONG).show());
             });
@@ -1167,7 +1167,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     /** Settings' Export library: a JSON file where the listener picks. */
     void exportLibrary() {
         mExport.launch(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "TuanTube library.json"));
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "ChuanTube library.json"));
     }
 
     /** Settings' Import library: a file exported before, merged in. */
@@ -1181,7 +1181,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     }
 
     private android.widget.PopupWindow glassPopup(android.widget.LinearLayout content, int widthDp, int cornerDp) {
-        return TuanTubeSongMenu.glassPopup(this, content, widthDp, cornerDp);
+        return ChuanTubeSongMenu.glassPopup(this, content, widthDp, cornerDp);
     }
 
     private void popupRow(ViewGroup parent, String label, boolean checked, Runnable onClick) {
@@ -1189,8 +1189,8 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         row.setText(label);
         row.setTextSize(16);
         row.setTextColor(getColor(R.color.mobile_color_on_surface));
-        int h = TuanTubeAdapter.dp(this, 20);
-        int v = TuanTubeAdapter.dp(this, 14);
+        int h = ChuanTubeAdapter.dp(this, 20);
+        int v = ChuanTubeAdapter.dp(this, 14);
         row.setPadding(h, v, h, v);
         android.util.TypedValue ripple = new android.util.TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
@@ -1222,16 +1222,16 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
 
     private void showAvatar() {
         com.newtube.mobile.ui.signin.WebSignInSheet.loadAvatar(this, findViewById(R.id.tuantube_account_avatar),
-                TuanTube.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.accountPhoto(this) : null);
+                ChuanTube.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.accountPhoto(this) : null);
     }
 
     /** The avatar's popup: the web accounts (a tap switches), Add account (or Sign in), then Settings. */
     private void showAccountMenu() {
         android.widget.LinearLayout content = new android.widget.LinearLayout(this);
         android.widget.PopupWindow popup = glassPopup(content, 280);
-        int pad = TuanTubeAdapter.dp(this, 6);
-        // A tap on the ticked account takes the tick off: TuanTube then runs without an account.
-        int selected = TuanTube.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.selectedSlot(this) : -1;
+        int pad = ChuanTubeAdapter.dp(this, 6);
+        // A tap on the ticked account takes the tick off: ChuanTube then runs without an account.
+        int selected = ChuanTube.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.selectedSlot(this) : -1;
         for (com.newtube.mobile.ui.signin.WebSignInState.Account account
                 : com.newtube.mobile.ui.signin.WebSignInState.accounts(this)) {
             View row = getLayoutInflater().inflate(R.layout.item_mobile_account_row, content, false);
@@ -1244,7 +1244,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             row.setOnClickListener(v -> {
                 popup.dismiss();
                 boolean off = account.slot == selected;
-                TuanTube.setNoAccount(this, off);
+                ChuanTube.setNoAccount(this, off);
                 if (!off) com.newtube.mobile.ui.signin.WebSignInState.select(this, account.slot);
                 showAvatar();
                 for (Page page : mTabs) page.rows = null; // the music is the new account's
@@ -1264,13 +1264,13 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         line.setAlpha(0.2f);
         android.widget.LinearLayout.LayoutParams lineParams =
                 new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
-        lineParams.setMargins(TuanTubeAdapter.dp(this, 20), pad, TuanTubeAdapter.dp(this, 20), pad);
+        lineParams.setMargins(ChuanTubeAdapter.dp(this, 20), pad, ChuanTubeAdapter.dp(this, 20), pad);
         content.addView(line, lineParams);
         accountMenuRow(content, R.drawable.ic_mobile_settings, getString(R.string.tuantube_settings), () -> {
             popup.dismiss();
-            push(settingsPage(TuanTubeSettings.SETTINGS));
+            push(settingsPage(ChuanTubeSettings.SETTINGS));
         });
-        popup.showAsDropDown(mSettings, 0, TuanTubeAdapter.dp(this, 8), android.view.Gravity.END);
+        popup.showAsDropDown(mSettings, 0, ChuanTubeAdapter.dp(this, 8), android.view.Gravity.END);
     }
 
     private void accountMenuRow(ViewGroup parent, int icon, String label, Runnable onClick) {
@@ -1288,60 +1288,60 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private Page settingsPage(int which) {
         Page page = new Page(mTab);
         page.settings = which;
-        page.title = TuanTubeSettings.title(this, which);
+        page.title = ChuanTubeSettings.title(this, which);
         return page;
     }
 
-    private final TuanTubeSettings.Host mSettingsHost = which -> push(settingsPage(which));
+    private final ChuanTubeSettings.Host mSettingsHost = which -> push(settingsPage(which));
 
     /** "Tap the icon to switch to Tuantobe" under Home's brand pill, until its X or the first switch back. */
     private void syncTuantobeHint(boolean home) {
         View hint = findViewById(R.id.tuantube_tuantobe_hint);
-        if (!home || !TuanTube.tuanTubeHint(this)) {
+        if (!home || !ChuanTube.tuanTubeHint(this)) {
             hint.setVisibility(View.GONE);
             return;
         }
-        TuanTube.showSwitchHint(this, hint, findViewById(R.id.tuantube_brand), findViewById(R.id.tuantube_blur),
-                R.id.tuantube_tuantobe_hint_close, () -> TuanTube.leave(this), () -> TuanTube.closeTuantobeHint(this));
+        ChuanTube.showSwitchHint(this, hint, findViewById(R.id.tuantube_brand), findViewById(R.id.tuantube_blur),
+                R.id.tuantube_tuantobe_hint_close, () -> ChuanTube.leave(this), () -> ChuanTube.closeTuantobeHint(this));
     }
 
-    /** Home's brand pill: the heart and "TuanTube", or the heart alone on a round glass (Customization). */
+    /** Home's brand pill: the heart and "ChuanTube", or the heart alone on a round glass (Customization). */
     private void showBrand() {
-        boolean name = TuanTube.brandName(this);
+        boolean name = ChuanTube.brandName(this);
         TextView label = findViewById(R.id.tuantube_brand_name);
-        label.setText(TuanTube.brandLabel(this));
+        label.setText(ChuanTube.brandLabel(this));
         label.setVisibility(name ? View.VISIBLE : View.GONE);
         android.widget.LinearLayout row = (android.widget.LinearLayout) label.getParent();
         View heart = row.getChildAt(0);
         ViewGroup.MarginLayoutParams heartLp = (ViewGroup.MarginLayoutParams) heart.getLayoutParams();
-        heartLp.setMarginEnd(name ? TuanTubeAdapter.dp(this, 8) : 0);
+        heartLp.setMarginEnd(name ? ChuanTubeAdapter.dp(this, 8) : 0);
         heart.setLayoutParams(heartLp); // a start/end margin only re-resolves on setLayoutParams: the old 8dp stayed, heart off-centre
         // YouTube mode: no pill, the heart flush with the page's 16dp edge, as Tuantobe's logo.
         boolean pill = name || mYouTubeBar;
         row.setGravity(pill ? android.view.Gravity.CENTER_VERTICAL : android.view.Gravity.CENTER);
-        row.setPaddingRelative(pill && !mYouTubeBar ? TuanTubeAdapter.dp(this, 14) : 0, 0,
-                name ? TuanTubeAdapter.dp(this, 16) : 0, 0);
+        row.setPaddingRelative(pill && !mYouTubeBar ? ChuanTubeAdapter.dp(this, 14) : 0, 0,
+                name ? ChuanTubeAdapter.dp(this, 16) : 0, 0);
         row.getLayoutParams().width = pill ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT;
         View brand = findViewById(R.id.tuantube_brand);
-        brand.getLayoutParams().width = pill ? ViewGroup.LayoutParams.WRAP_CONTENT : TuanTubeAdapter.dp(this, 44);
+        brand.getLayoutParams().width = pill ? ViewGroup.LayoutParams.WRAP_CONTENT : ChuanTubeAdapter.dp(this, 44);
         brand.requestLayout();
     }
 
-    // ----------------------------------------------------------------------------- TuanTubeAdapter.Host
+    // ----------------------------------------------------------------------------- ChuanTubeAdapter.Host
 
     @Override
     public void open(MusicApi.Item item, List<MusicApi.Item> siblings) {
         Haptics.click(mList);
         if (mSuggestions.getVisibility() == View.VISIBLE) closeSuggestions(); // a suggested song or artist picked
         if (item.playable()) {
-            TuanTube.play(this, item);
+            ChuanTube.play(this, item);
             Page here = current();
-            if (TuanTube.CACHED.equals(here.browseId) && here.rows != null) { // the cached songs after it play on
+            if (ChuanTube.CACHED.equals(here.browseId) && here.rows != null) { // the cached songs after it play on
                 boolean after = false;
-                for (TuanTubeAdapter.Row row : here.rows) {
+                for (ChuanTubeAdapter.Row row : here.rows) {
                     if (row.shelf == null) continue;
                     for (MusicApi.Item song : row.shelf.items) {
-                        if (after && song.playable()) TuanTube.queue(this, song, false);
+                        if (after && song.playable()) ChuanTube.queue(this, song, false);
                         if (song == item) after = true;
                     }
                 }
@@ -1349,16 +1349,16 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             return;
         }
         if (item.browseId == null) return;
-        if (TuanTubeLibrary.NEW.equals(item.browseId)) {
-            TuanTubeLibrary.askName(this, null, name -> TuanTubeLibrary.create(this, name));
+        if (ChuanTubeLibrary.NEW.equals(item.browseId)) {
+            ChuanTubeLibrary.askName(this, null, name -> ChuanTubeLibrary.create(this, name));
             return;
         }
         Page page = new Page(mTab);
         page.browseId = item.browseId;
         page.params = item.params;
-        page.title = item.kind == MusicApi.MOOD || TuanTube.DOWNLOADS.equals(item.browseId)
-                || TuanTube.CACHED.equals(item.browseId) || TuanTubeLibrary.isPlaylist(item.browseId)
-                || TuanTube.HISTORY.equals(item.browseId) ? item.title : null;
+        page.title = item.kind == MusicApi.MOOD || ChuanTube.DOWNLOADS.equals(item.browseId)
+                || ChuanTube.CACHED.equals(item.browseId) || ChuanTubeLibrary.isPlaylist(item.browseId)
+                || ChuanTube.HISTORY.equals(item.browseId) ? item.title : null;
         page.art = item.kind == MusicApi.MOOD ? null : item.art;
         push(page);
     }
@@ -1368,20 +1368,20 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         boolean first = true;
         for (MusicApi.Item song : songs) {
             if (!song.playable()) continue;
-            if (first) open(song, songs); else TuanTube.queue(this, song, false);
+            if (first) open(song, songs); else ChuanTube.queue(this, song, false);
             first = false;
         }
     }
 
     @Override
     public void addToPlaylist(MusicApi.Item item) {
-        TuanTubeLibrary.addSheet(this, item);
+        ChuanTubeLibrary.addSheet(this, item);
     }
 
     @Override
     public void cardMenu(View anchor, MusicApi.Item card) {
-        if (TuanTubeLibrary.isPlaylist(card.browseId) || TuanTubeLibrary.isSaved(this, card.browseId)) {
-            TuanTubeLibrary.cardMenu(this, anchor, card);
+        if (ChuanTubeLibrary.isPlaylist(card.browseId) || ChuanTubeLibrary.isSaved(this, card.browseId)) {
+            ChuanTubeLibrary.cardMenu(this, anchor, card);
         } else if (current() == mTabs[LIBRARY]) {
             accountPlaylistMenu(anchor, card); // only in the Library: Home's playlists are not the account's
         }
@@ -1391,17 +1391,17 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private void accountPlaylistMenu(View anchor, MusicApi.Item card) {
         String playlistId = card.browseId.substring(2); // VLPL... -> PL...
         android.widget.LinearLayout content = new android.widget.LinearLayout(this);
-        android.widget.PopupWindow popup = TuanTubeSongMenu.glassPopup(this, content, 250, 28);
-        TuanTubeSongMenu.row(content, R.drawable.ic_menu_edit, getString(R.string.tuantube_rename), null, () -> {
+        android.widget.PopupWindow popup = ChuanTubeSongMenu.glassPopup(this, content, 250, 28);
+        ChuanTubeSongMenu.row(content, R.drawable.ic_menu_edit, getString(R.string.tuantube_rename), null, () -> {
             popup.dismiss();
-            TuanTubeLibrary.askName(this, card.title, name -> accountPlaylistAction(() -> {
+            ChuanTubeLibrary.askName(this, card.title, name -> accountPlaylistAction(() -> {
                 MusicApi.renamePlaylist(this, playlistId, name);
                 return R.string.tuantube_playlist_renamed;
             }));
         });
-        TuanTubeSongMenu.row(content, R.drawable.ic_tuantube_delete, getString(R.string.tuantube_delete_playlist), null, () -> {
+        ChuanTubeSongMenu.row(content, R.drawable.ic_tuantube_delete, getString(R.string.tuantube_delete_playlist), null, () -> {
             popup.dismiss();
-            TuanTubeSongMenu.glassConfirm(this, getString(R.string.tuantube_delete_playlist),
+            ChuanTubeSongMenu.glassConfirm(this, getString(R.string.tuantube_delete_playlist),
                     getString(R.string.tuantube_delete_playlist_ask, card.title), android.R.string.cancel,
                     R.string.tuantube_delete, () -> accountPlaylistAction(() -> {
                         try {
@@ -1413,12 +1413,12 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                         }
                     }));
         });
-        TuanTubeSongMenu.place(this, popup, anchor, false);
+        ChuanTubeSongMenu.place(this, popup, anchor, false);
     }
 
     /** Runs a playlist change off the main thread (it returns its done text), says how it went, and loads the Library again. */
-    private void accountPlaylistAction(TuanTube.Task<Integer> task) {
-        TuanTube.run(this, task, (doneText, error) -> {
+    private void accountPlaylistAction(ChuanTube.Task<Integer> task) {
+        ChuanTube.run(this, task, (doneText, error) -> {
             if (error != null || doneText == null) {
                 com.newtube.mobile.ui.common.MobileSnackbar.show(this, R.string.tuantube_playlist_refused);
                 return;
@@ -1442,12 +1442,12 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     @Override
     public void songMenu(View anchor, MusicApi.Item item) {
         Page page = current();
-        if (page != null && TuanTubeLibrary.isPlaylist(page.browseId) && item.videoId != null) {
+        if (page != null && ChuanTubeLibrary.isPlaylist(page.browseId) && item.videoId != null) {
             String list = page.browseId;
-            TuanTubeSongMenu.show(this, anchor, item, this::openBrowse, new TuanTubeSongMenu.Row(R.drawable.ic_tuantube_delete,
-                    R.string.tuantube_remove_from_playlist, () -> TuanTubeLibrary.remove(this, list, item.videoId)));
+            ChuanTubeSongMenu.show(this, anchor, item, this::openBrowse, new ChuanTubeSongMenu.Row(R.drawable.ic_tuantube_delete,
+                    R.string.tuantube_remove_from_playlist, () -> ChuanTubeLibrary.remove(this, list, item.videoId)));
         } else {
-            TuanTubeSongMenu.show(this, anchor, item, this::openBrowse);
+            ChuanTubeSongMenu.show(this, anchor, item, this::openBrowse);
         }
     }
 
@@ -1508,10 +1508,10 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
 
     /** Home's chips pinned under the top row while Home has them; the frost and the spinner go below them. */
     private void syncTopChips() {
-        boolean chips = mStack.isEmpty() && mTab == HOME && !TuanTube.sHomeChips.isEmpty() && mHomeChipRow != null;
+        boolean chips = mStack.isEmpty() && mTab == HOME && !ChuanTube.sHomeChips.isEmpty() && mHomeChipRow != null;
         mChipBar.setActive(chips);
-        int chipsHeight = chips ? TuanTubeAdapter.dp(this, CHIPS_DP) : 0;
-        int frost = mStatusTop + TuanTubeAdapter.dp(this, 64) + chipsHeight + (mYouTubeBar ? 0 : TuanTubeAdapter.dp(this, FADE_DP));
+        int chipsHeight = chips ? ChuanTubeAdapter.dp(this, CHIPS_DP) : 0;
+        int frost = mStatusTop + ChuanTubeAdapter.dp(this, 64) + chipsHeight + (mYouTubeBar ? 0 : ChuanTubeAdapter.dp(this, FADE_DP));
         // Progressive: full under the status bar, then thinning out over the row (and chips) to nothing.
         if (!mYouTubeBar) mTopFrost.setFadeBottom(frost - mStatusTop); // progressive: full at the status bar, thinning out to nothing
         if (mTopFrost.getLayoutParams().height != frost) {
@@ -1519,7 +1519,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
             mTopFrost.requestLayout();
         }
         int base = mListBase + mStatusTop + chipsHeight;
-        int spinner = TuanTubeAdapter.dp(this, 40);
+        int spinner = ChuanTubeAdapter.dp(this, 40);
         mSwipe.setProgressViewOffset(false, base - spinner, base + spinner / 2);
         syncTopFrost();
     }
@@ -1530,7 +1530,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
      */
     private void syncTopFrost() {
         float alpha = mYouTubeBar && mStack.isEmpty() ? 1f
-                : Math.min(1f, mList.computeVerticalScrollOffset() / (float) TuanTubeAdapter.dp(this, 48));
+                : Math.min(1f, mList.computeVerticalScrollOffset() / (float) ChuanTubeAdapter.dp(this, 48));
         if (mTopFrost.getAlpha() != alpha) mTopFrost.setAlpha(alpha);
     }
 
@@ -1544,7 +1544,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         ((com.newtube.mobile.ui.common.GlassView) findViewById(R.id.tuantube_settings)).setPlain();
         TextView name = findViewById(R.id.tuantube_brand_name);
         View heart = ((ViewGroup) name.getParent()).getChildAt(0);
-        heart.getLayoutParams().width = heart.getLayoutParams().height = TuanTubeAdapter.dp(this, 28);
+        heart.getLayoutParams().width = heart.getLayoutParams().height = ChuanTubeAdapter.dp(this, 28);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
         name.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
         name.setLetterSpacing(-0.02f);
@@ -1566,7 +1566,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
         mNavBar.syncLabels(); // Tuantobe's Settings > Tabs may have changed while away
         showAvatar(); // signed in or switched on Tuantobe's You page meanwhile
         String account = accountKey();
-        if (!account.equals(mAccount)) { // switched in TuanTube's settings (or Tuantobe's) meanwhile
+        if (!account.equals(mAccount)) { // switched in ChuanTube's settings (or Tuantobe's) meanwhile
             boolean first = mAccount == null;
             mAccount = account;
             if (!first) {
@@ -1575,8 +1575,8 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
                 show(current(), true);
             }
         }
-        String browse = TuanTube.takeOpenOnReturn(); // the music player's Open album or Open artist
-        if (TuanTube.EQUALIZER.equals(browse)) push(settingsPage(TuanTubeSettings.EQUALIZER)); // its Equalizer
+        String browse = ChuanTube.takeOpenOnReturn(); // the music player's Open album or Open artist
+        if (ChuanTube.EQUALIZER.equals(browse)) push(settingsPage(ChuanTubeSettings.EQUALIZER)); // its Equalizer
         else if (browse != null) openBrowse(browse);
     }
 
@@ -1584,7 +1584,7 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     private String mAccount;
 
     private String accountKey() {
-        return TuanTube.account(this);
+        return ChuanTube.account(this);
     }
 
     @Override
@@ -1609,9 +1609,9 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     @Override
     protected void onDestroy() {
         MiniPlayerBridge.unregisterMiniHost(this);
-        if (TuanTube.sHistoryChanged == mHistoryChanged) TuanTube.sHistoryChanged = null;
-        if (TuanTube.sHomeMore == mHomeMore) TuanTube.sHomeMore = null;
-        if (TuanTubeLibrary.sChanged == mLibraryChanged) TuanTubeLibrary.sChanged = null;
+        if (ChuanTube.sHistoryChanged == mHistoryChanged) ChuanTube.sHistoryChanged = null;
+        if (ChuanTube.sHomeMore == mHomeMore) ChuanTube.sHomeMore = null;
+        if (ChuanTubeLibrary.sChanged == mLibraryChanged) ChuanTubeLibrary.sChanged = null;
         mPill.release();
         super.onDestroy();
     }
@@ -1625,11 +1625,11 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
     }
 
     /**
-     * TuanTube's own song docks as the pill. A Tuantobe video is Tuantobe's: it pauses and the song it
+     * ChuanTube's own song docks as the pill. A Tuantobe video is Tuantobe's: it pauses and the song it
      * replaced comes back paused (MiniPlayerBridge.claim); the video waits for Tuantobe the same way.
      */
     private void syncMini() {
-        mPill.land(); // TuanTube is on top again: a song that just landed shows its own cover
+        mPill.land(); // ChuanTube is on top again: a song that just landed shows its own cover
         MiniPlayerBridge.claim(true);
         mPill.sync();
         mMiniPlayer.hide();
@@ -1637,13 +1637,13 @@ public class TuanTubeActivity extends MobileActivity implements MiniPlayerBridge
 
     @Override
     public Class<?> getMiniHostViewClass() {
-        return TuanTubeActivity.class;
+        return ChuanTubeActivity.class;
     }
 
     @Override
     public int getMiniCardBottomOffsetPx() {
         View nav = findViewById(R.id.tuantube_nav_glass);
-        int navSpace = nav != null && nav.getHeight() > 0 ? nav.getHeight() : TuanTubeAdapter.dp(this, 70);
-        return navSpace + TuanTubeAdapter.dp(this, 20);
+        int navSpace = nav != null && nav.getHeight() > 0 ? nav.getHeight() : ChuanTubeAdapter.dp(this, 70);
+        return navSpace + ChuanTubeAdapter.dp(this, 20);
     }
 }

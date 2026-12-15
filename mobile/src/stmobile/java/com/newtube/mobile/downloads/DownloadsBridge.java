@@ -60,7 +60,7 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
             List<DownloadItem> items = DownloadRegistry.instance(mContext).itemsNewestFirst();
             Map<String, Video> alive = new HashMap<>();
             for (DownloadItem item : items) {
-                if (item.song) continue; // TUANTUBE: songs are on TuanTube's own Downloads
+                if (item.song) continue; // TUANTUBE: songs are on ChuanTube's own Downloads
                 Video card = videoFor(item);
                 alive.put(item.id, card);
                 result.add(card);
@@ -71,7 +71,7 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
         return result;
     }
 
-    /** TUANTUBE: a downloaded song's file (sound only), so TuanTube plays it from the phone; null when none is here. */
+    /** TUANTUBE: a downloaded song's file (sound only), so ChuanTube plays it from the phone; null when none is here. */
     @Nullable
     public String localSongUri(String videoId) {
         DownloadItem item = DownloadRegistry.instance(mContext).findDone(videoId, DownloadOption.KIND_AUDIO);

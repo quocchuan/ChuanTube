@@ -20,7 +20,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class TuanTubeKaraokeTest {
+public class ChuanTubeKaraokeTest {
     private static final int RATE = 48_000;
     private final AtomicInteger calls = new AtomicInteger();
     private final KaraokeModel removeLeft = (input, t) -> {
@@ -36,32 +36,32 @@ public class TuanTubeKaraokeTest {
         if (processor != null) {
             processor.reset();
         }
-        TuanTubeKaraoke.setOn(false);
-        TuanTubeKaraoke.removeModel();
-        TuanTubeEq.setPlaying(false);
+        ChuanTubeKaraoke.setOn(false);
+        ChuanTubeKaraoke.removeModel();
+        ChuanTubeEq.setPlaying(false);
     }
 
     @Test
     public void offCopiesEveryByte() throws Exception {
-        TuanTubeEq.setPlaying(true);
+        ChuanTubeEq.setPlaying(true);
         loadSelected(removeLeft, () -> {});
-        TuanTubeKaraoke.setOn(false);
+        ChuanTubeKaraoke.setOn(false);
         assertPassthrough();
     }
 
     @Test
     public void nonMusicCopiesEveryByte() throws Exception {
-        TuanTubeEq.setPlaying(false);
+        ChuanTubeEq.setPlaying(false);
         loadSelected(removeLeft, () -> {});
-        TuanTubeKaraoke.setOn(true);
+        ChuanTubeKaraoke.setOn(true);
         assertPassthrough();
     }
 
     @Test
     public void missingModelCopiesEveryByte() throws Exception {
-        TuanTubeEq.setPlaying(true);
-        TuanTubeKaraoke.setOn(true);
-        assertFalse(TuanTubeKaraoke.isLoaded());
+        ChuanTubeEq.setPlaying(true);
+        ChuanTubeKaraoke.setOn(true);
+        assertFalse(ChuanTubeKaraoke.isLoaded());
         assertPassthrough();
     }
 
@@ -95,11 +95,11 @@ public class TuanTubeKaraokeTest {
         finish.release();
         awaitReady(engine, CHUNK_FRAMES);
         assertFalse(processor.getOutput().hasRemaining());
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         finish.release();
         awaitReady(engine, 2 * CHUNK_FRAMES);
         assertTrue(processor.getOutput().hasRemaining());
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         assertFalse(processor.isEnded());
     }
 
@@ -108,7 +108,7 @@ public class TuanTubeKaraokeTest {
         enable(removeLeft);
         configure(C.ENCODING_PCM_16BIT);
         processor.queueInput(buffer(4));
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         assertFalse(processor.getOutput().hasRemaining());
 
         processor.flush();
@@ -116,16 +116,16 @@ public class TuanTubeKaraokeTest {
         processor.queueInput(afterSeek);
         processor.queueInput(afterSeek);
         assertFalse(afterSeek.hasRemaining());
-        assertTrue(TuanTubeKaraoke.isPreparing());
-        TuanTubeKaraoke.setOn(false);
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
+        ChuanTubeKaraoke.setOn(false);
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         int drained = processor.getOutput().remaining() / 4;
         assertTrue(drained > 0 && drained < 8_000);
 
-        TuanTubeKaraoke.setOn(true);
+        ChuanTubeKaraoke.setOn(true);
         assertFalse(processor.getOutput().hasRemaining());
         processor.queueInput(buffer(4));
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         assertFalse(processor.getOutput().hasRemaining());
         assertEquals(8_000 - drained + 1, engine.bufferedInputFrames());
         AudioProcessor other = newProcessor();
@@ -134,11 +134,11 @@ public class TuanTubeKaraokeTest {
             other.flush();
             other.queueInput(buffer(4));
             processor.reset();
-            assertTrue(TuanTubeKaraoke.isPreparing());
+            assertTrue(ChuanTubeKaraoke.isPreparing());
         } finally {
             other.reset();
         }
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
     }
 
     @Test
@@ -162,11 +162,11 @@ public class TuanTubeKaraokeTest {
         assertEquals(frameBytes, input.remaining());
 
         assertFalse(processor.getOutput().hasRemaining());
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         finish.release();
         awaitReady(engine, CHUNK_FRAMES);
         assertTrue(processor.getOutput().hasRemaining());
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         processor.queueInput(input);
         assertFalse(input.hasRemaining());
     }
@@ -193,19 +193,19 @@ public class TuanTubeKaraokeTest {
             assertTrue(input.position() > before);
         }
         awaitReady(engine, 2 * rate);
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         assertFalse(processor.getOutput().hasRemaining());
         input.limit(input.capacity());
         processor.queueInput(input);
         ByteBuffer wet = processor.getOutput();
         int played = wet.remaining() / 8;
         assertTrue(played > 0);
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         while (wet.hasRemaining()) {
             assertEquals(0f, wet.getFloat(), 0f);
             assertEquals(-0.25f, wet.getFloat(), 0f);
         }
-        TuanTubeKaraoke.setOn(false);
+        ChuanTubeKaraoke.setOn(false);
         ByteBuffer next = buffer(8);
         next.putFloat(-0.875f).putFloat(0.75f).flip();
         processor.queueInput(next);
@@ -238,9 +238,9 @@ public class TuanTubeKaraokeTest {
         configure(C.ENCODING_PCM_16BIT);
         processor.queueInput(songFrames(11));
 
-        TuanTubeKaraoke.removeModel();
-        assertFalse(TuanTubeKaraoke.isOn());
-        assertFalse(TuanTubeKaraoke.isLoaded());
+        ChuanTubeKaraoke.removeModel();
+        assertFalse(ChuanTubeKaraoke.isOn());
+        assertFalse(ChuanTubeKaraoke.isLoaded());
         ByteBuffer next = songFrames(1);
         processor.queueInput(next);
         assertEquals(0, next.position());
@@ -259,13 +259,13 @@ public class TuanTubeKaraokeTest {
         processor.queueInput(input);
         processor.queueInput(input);
         assertFalse(input.hasRemaining());
-        TuanTubeKaraoke.setOn(false);
+        ChuanTubeKaraoke.setOn(false);
         ByteBuffer raw = processor.getOutput();
         int drained = raw.remaining() / 4;
         assertTrue(drained > 0 && drained < frames);
         assertEquals(songFrames(drained), raw);
 
-        TuanTubeKaraoke.setOn(true);
+        ChuanTubeKaraoke.setOn(true);
         ByteBuffer last = songFrames(1);
         processor.queueInput(last);
         assertFalse(last.hasRemaining());
@@ -296,7 +296,7 @@ public class TuanTubeKaraokeTest {
         processor.queueEndOfStream();
         try {
             assertTrue(started.await(1, TimeUnit.SECONDS));
-            TuanTubeKaraoke.removeModel();
+            ChuanTubeKaraoke.removeModel();
             processor.reset();
             assertEquals(1, closed.getCount());
         } finally {
@@ -316,7 +316,7 @@ public class TuanTubeKaraokeTest {
             other.configure(new AudioProcessor.AudioFormat(RATE, 2, C.ENCODING_PCM_16BIT));
             other.flush();
             other.queueInput(songFrames(1));
-            TuanTubeKaraoke.removeModel();
+            ChuanTubeKaraoke.removeModel();
             processor.reset();
             Thread.sleep(100);
             assertEquals(1, closed.getCount());
@@ -332,7 +332,7 @@ public class TuanTubeKaraokeTest {
         enable((input, t) -> {
             throw new IllegalStateException("inference failed");
         });
-        processor = TuanTubeKaraoke.processorWithEngineFactory((model, rate, lead, onError) ->
+        processor = ChuanTubeKaraoke.processorWithEngineFactory((model, rate, lead, onError) ->
                 new KaraokeEngine(model, rate, lead, error -> failed.countDown(),
                         new KaraokeEngineTest.TaggedTransform()));
         processor.configure(new AudioProcessor.AudioFormat(RATE, 2, C.ENCODING_PCM_16BIT));
@@ -341,11 +341,11 @@ public class TuanTubeKaraokeTest {
         input.putShort((short) -567).putShort((short) 321).flip();
         ByteBuffer expected = input.duplicate();
         processor.queueInput(input);
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         processor.queueEndOfStream();
         assertTrue(failed.await(1, TimeUnit.SECONDS));
         assertEquals(expected, processor.getOutput());
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         assertTrue(processor.isEnded());
     }
 
@@ -391,7 +391,7 @@ public class TuanTubeKaraokeTest {
                         waitedForModel |= enoughInput && ready < 2 * RATE;
                         pending = processor.getOutput();
                         assertEquals(prepared, pending.hasRemaining());
-                        assertEquals(!prepared, TuanTubeKaraoke.isPreparing());
+                        assertEquals(!prepared, ChuanTubeKaraoke.isPreparing());
                         startedPlayback = prepared;
                     } else {
                         pending = processor.getOutput();
@@ -427,7 +427,7 @@ public class TuanTubeKaraokeTest {
             if (startedPlayback) track.drain();
         }
         assertTrue(waitedForModel);
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         assertEquals(SONG_FRAMES, submitted);
         assertEquals(submitted, track.written);
         assertEquals(SONG_FRAMES, model.nextStart);
@@ -517,7 +517,7 @@ public class TuanTubeKaraokeTest {
         assertEquals(ByteBuffer.wrap(bytes), processor.getOutput());
         processor.queueEndOfStream();
         assertTrue(processor.isEnded());
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         assertEquals(0, calls.get());
     }
 
@@ -552,11 +552,11 @@ public class TuanTubeKaraokeTest {
             processor.queueInput(input);
             assertTrue(input.position() > start);
             assertFalse(processor.getOutput().hasRemaining());
-            assertTrue(TuanTubeKaraoke.isPreparing());
+            assertTrue(ChuanTubeKaraoke.isPreparing());
         }
         processor.queueEndOfStream();
         assertFalse(processor.getOutput().hasRemaining());
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         finish.countDown();
         awaitReady(engine, frames);
         while (!processor.isEnded()) {
@@ -567,9 +567,9 @@ public class TuanTubeKaraokeTest {
         output.flip();
         assertEquals(expected, output);
         assertEquals(1, calls.get());
-        assertFalse(TuanTubeKaraoke.isPreparing());
+        assertFalse(ChuanTubeKaraoke.isPreparing());
         processor.flush();
-        assertTrue(TuanTubeKaraoke.isPreparing());
+        assertTrue(ChuanTubeKaraoke.isPreparing());
         assertFalse(processor.getOutput().hasRemaining());
     }
 
@@ -590,13 +590,13 @@ public class TuanTubeKaraokeTest {
 
     private void enable(KaraokeModel model, Runnable closeSessions) {
         loadSelected(model, closeSessions);
-        TuanTubeKaraoke.setOn(true);
-        TuanTubeEq.setPlaying(true);
+        ChuanTubeKaraoke.setOn(true);
+        ChuanTubeEq.setPlaying(true);
     }
 
     private static void loadSelected(KaraokeModel model, Runnable closeSessions) {
-        TuanTubeKaraoke.modelLoaded(model, closeSessions);
-        assertTrue(TuanTubeKaraoke.isLoaded());
+        ChuanTubeKaraoke.modelLoaded(model, closeSessions);
+        assertTrue(ChuanTubeKaraoke.isLoaded());
     }
 
     private void configure(int encoding) throws Exception {
@@ -610,7 +610,7 @@ public class TuanTubeKaraokeTest {
     }
 
     private AudioProcessor newProcessor() {
-        return TuanTubeKaraoke.processorWithEngineFactory((model, rate, lead, onError) -> {
+        return ChuanTubeKaraoke.processorWithEngineFactory((model, rate, lead, onError) -> {
             assertEquals(0, lead);
             engine = new KaraokeEngine(model, rate, lead, onError, new KaraokeEngineTest.TaggedTransform());
             return engine;

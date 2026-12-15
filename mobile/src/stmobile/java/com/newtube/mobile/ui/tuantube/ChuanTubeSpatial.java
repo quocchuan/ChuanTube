@@ -12,9 +12,9 @@ import androidx.media3.common.audio.BaseAudioProcessor;
 import java.nio.ByteBuffer;
 
 /**
- * TUANTUBE(issue #262): Spatial sound for TuanTube songs on headphones, in software so it works on any
+ * TUANTUBE(issue #262): Spatial sound for ChuanTube songs on headphones, in software so it works on any
  * phone. All on stereo: the stereo image is widened above ~200 Hz (the bass stays in the middle), a
- * head model (MIT KEMAR, {@link TuanTubeHrtf}) plays it as two speakers in front of you rather than
+ * head model (MIT KEMAR, {@link ChuanTubeHrtf}) plays it as two speakers in front of you rather than
  * inside your head, and a few early reflections that differ per ear give it a room. Cinema adds a
  * deeper bass. Loudness is kept level with the dry sound and peaks are softly held, and changes glide
  * in over ~50 ms so switching never clicks. Off, or a Tuantobe video: an untouched copy.
@@ -26,7 +26,7 @@ import java.nio.ByteBuffer;
  * song, the song is handed over as 5.1 (the room in the back channels) and Android renders it for the
  * ears and follows the head, so the head model is skipped. Decided when a song's audio starts.
  */
-public final class TuanTubeSpatial {
+public final class ChuanTubeSpatial {
     static final int OFF = 0;
     static final int LIGHT = 1;
     static final int STRONG = 2;
@@ -42,7 +42,7 @@ public final class TuanTubeSpatial {
     private static volatile boolean sHeadTracking;
     private static Context sContext;
 
-    private TuanTubeSpatial() {
+    private ChuanTubeSpatial() {
     }
 
     public static AudioProcessor processor(Context context) {
@@ -155,8 +155,8 @@ public final class TuanTubeSpatial {
         private float mBassLow;
         private float mRoomLow;
         /** The head model, and its mid and side inputs, each written twice so a window never wraps. */
-        private float[] mMidTaps = TuanTubeHrtf.MID_48000;
-        private float[] mSideTaps = TuanTubeHrtf.SIDE_48000;
+        private float[] mMidTaps = ChuanTubeHrtf.MID_48000;
+        private float[] mSideTaps = ChuanTubeHrtf.SIDE_48000;
         private float[] mMidRing = new float[2];
         private float[] mSideRing = new float[2];
         private int mRingPos;
@@ -173,7 +173,7 @@ public final class TuanTubeSpatial {
                 return AudioFormat.NOT_SET; // inactive: passes through untouched
             }
             // ponytail: decided per song; turning head tracking or earbuds on mid-song applies from the next one.
-            mPendingSurround = sHeadTracking && TuanTubeEq.isPlaying()
+            mPendingSurround = sHeadTracking && ChuanTubeEq.isPlaying()
                     && systemSpatializes(sContext, format.sampleRate);
             mConfigured = true;
             return mPendingSurround ? new AudioFormat(format.sampleRate, 6, format.encoding) : format;
@@ -192,8 +192,8 @@ public final class TuanTubeSpatial {
             mBassCoef = onePole(rate, 200);
             mLowCoef = onePole(rate, 110);
             mRoomCoef = onePole(rate, 4000);
-            mMidTaps = rate == 44100 ? TuanTubeHrtf.MID_44100 : TuanTubeHrtf.MID_48000;
-            mSideTaps = rate == 44100 ? TuanTubeHrtf.SIDE_44100 : TuanTubeHrtf.SIDE_48000;
+            mMidTaps = rate == 44100 ? ChuanTubeHrtf.MID_44100 : ChuanTubeHrtf.MID_48000;
+            mSideTaps = rate == 44100 ? ChuanTubeHrtf.SIDE_44100 : ChuanTubeHrtf.SIDE_48000;
             mMidRing = new float[2 * mMidTaps.length];
             mSideRing = new float[2 * mSideTaps.length];
             mRingPos = 0;
@@ -240,7 +240,7 @@ public final class TuanTubeSpatial {
             }
             int frameBytes = mFloat ? 8 : 4;
             ByteBuffer output = replaceOutputBuffer(mSurround ? size / frameBytes * frameBytes * 3 : size);
-            boolean music = TuanTubeEq.isPlaying();
+            boolean music = ChuanTubeEq.isPlaying();
             float goal = music ? Math.max(0f, sAmount) : 0f;
             float bassGoal = music ? sBass : 0f;
             float wideGoal = music && sWide ? 1f : 0f;
